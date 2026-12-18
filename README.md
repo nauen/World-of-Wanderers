@@ -16,14 +16,15 @@ python3 -m http.server 8080
 
 Then visit **http://localhost:8080/prototype/**. Internet access is currently needed to load Three.js from jsDelivr.
 
-Controls: WASD move, mouse look, Shift sprint, E interact, C workshop, I inventory, V village overview, Esc close panels or unlock mouse. The Save button stores your traveler in browser localStorage.
+Controls: WASD move, mouse look, Shift sprint, E interact, C workshop, I inventory, V village overview, B wildlife and owned animals, Esc close panels or unlock mouse. The Save button stores your traveler in browser localStorage.
 
 ## Current prototype features
 
 - Perspective 3D camera, shadows, fog, lighting, procedural forests, rocks, river, paths, village buildings, farmland, workshop and marketplace.
 - Eight independent villagers with hunger, energy, adaptive work decisions, skill growth, hourly routines, visible routefinding and walk cycles. Their consumption, resource extraction, production and repairs change village stocks. Work output is simulated by the hourly model; visual travel follows the selected activity.
 - A day/night cycle (150 real seconds per game day) and seasonal lighting and vegetation. Timber replenishes every third day; stone is finite. Village inventory, resident states, resource depletion and condition persist in the local save.
-- Distinct oak and pine geometry and original procedural pixel-grass texture.
+- Distinct oak and pine geometry and original procedural pixel-grass texture. Timber-framed buildings, gabled roofs, shutters, facial details, and articulated original animal models.
+- Eight differently colored sheep and deer roam the village outskirts; approach and feed them grain in separate game hours to gain trust and domesticate them. Select compatible tame adults of the same species within eight metres to breed. Gestation and birth are simulated, and offspring inherit size, winter hardiness and coat color. Animal positions, traits, age, pregnancy and ownership persist. Population is capped at 32 for this prototype. Animals currently graze automatically and do not yet have offspring mortality, products or ownership across a network.
 - Explicit market buy/sell panel for wood, stone, planks and grain; inventory and settlement panels.
 - Individually recorded crafted items with quality and material; crafted planks may receive a quality bonus at sale.
 - Browser-local save state, including local market stocks and species-aware timber inventory. No server or multiplayer persistence yet.
@@ -47,19 +48,19 @@ Requires Node.js 20 or newer. From the repository root:
 node --test tests/*.test.mjs
 ```
 
-Tests cover economy transactions, material quality, typed inventory, item provenance, settlement decisions, resource regeneration, routefinding, client syntax and animation scheduling. A local integration smoke test with real Three.js geometry and a mocked DOM/WebGL renderer also exercises the hourly simulation, NPC movement, crafting, trade and saves. Run it with the pinned Three.js module downloaded locally (e.g. `curl -fsSL https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js -o three-check.mjs`, then `node scripts/smoke-client.mjs three-check.mjs`). This is not a real browser playtest.
+Tests cover economy transactions, material quality, typed inventory, item provenance, settlement decisions, resource regeneration, routefinding, animal domestication, mating, heredity, gestation, winter forage, client syntax and animation scheduling. A local integration smoke test with real Three.js geometry and a mocked DOM/WebGL renderer also exercises the hourly simulation, NPC movement, crafting, trade, animal domestication and breeding, birth meshes and saves. Run it with the pinned Three.js module downloaded locally (e.g. `curl -fsSL https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js -o three-check.mjs`, then `node scripts/smoke-client.mjs three-check.mjs`). This is not a real browser playtest.
 
 ## Next milestones
 
-1. Extract the single-file prototype into TypeScript modules and add automated browser tests.
+1. Extract more of the single-file prototype into TypeScript modules and extend the existing automated browser tests.
 2. Add terrain chunks, water shaders, terrain collision, animations, richer authored assets, audio, and performance profiling.
 3. Build extensible material-property, crafting, workshop, inventory, and local market systems.
 4. Expand the existing NPC needs and schedules into personal households, budgets, spatial work and autonomous trading.
-5. Add animal ecology, domestication, heritable traits, and selective breeding.
+5. Extend animal ecology and selective breeding with land management, health, lifecycles, species-specific products and livestock markets.
 6. Add authoritative multiplayer, accounts, persistence, transactions, ownership, and anti-cheat.
 
-This is an early interactive prototype, not a finished AAA MMORPG. The game has not yet been visually playtested in an actual browser in this development session.
+This is an early interactive prototype, not a finished AAA MMORPG. The prototype has been playtested in a real headless Chromium/WebGL session on GitHub Actions, with screenshots reviewed. Visual quality is still a stylized low-poly early prototype; terrain, assets, sound, and multiplayer need substantial work.
 
 ## Browser playtest
 
-GitHub Actions also installs Chromium, launches the real Three.js prototype and checks the start screen, village overview, inventory and save/reload flow. The job uploads two screenshots as the `browser-playtest` artifact. Browser execution is separate from the Node-only tests; local browser installation is required to run it outside CI.
+GitHub Actions also installs Chromium, launches the real Three.js prototype and checks the start screen, village overview, inventory, wildlife overview, animal interaction and save/reload flow. The job uploads screenshots as the `browser-playtest` artifact. Browser execution is separate from the Node-only tests; local browser installation is required to run it outside CI.
