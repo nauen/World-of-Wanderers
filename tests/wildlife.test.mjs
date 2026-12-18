@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createWildlife,feedAnimal,breedAnimals,compatibleMates,stepWildlife,ageScale,SPECIES} from '../prototype/wildlife.mjs';
+import {createWildlife,feedAnimal,breedAnimals,compatibleMates,stepWildlife,ageScale,SPECIES,shearAnimal} from '../prototype/wildlife.mjs';
 function tame(w,a){
  const player={x:a.x,z:a.z,grain:6};
  for(let i=0;i<3;i++){assert.ok(feedAnimal(w,a.id,player).ok);stepWildlife(w,0,12);}
@@ -51,4 +51,32 @@ test('winter makes animals hungry and hardy individuals forage more successfully
  a.hunger=b.hunger=30;a.traits.hardiness=20;b.traits.hardiness=100;
  for(let i=0;i<12;i++)stepWildlife(w,3,12);
  assert.ok(a.hunger>b.hunger);assert.ok(a.hunger>30);
+});
+
+test('wool requires a nearby fed tame adult sheep and regrows after 48 hours',()=>{
+ const w=createWildlife(),[a,b]=w.animals,p={x:a.x,z:a.z};
+ assert.equal(shearAnimal(w,a.id,p).reason,'ineligible');
+ a.owner='traveler';a.hunger=66;
+ assert.equal(shearAnimal(w,a.id,p).reason,'ineligible');
+ a.hunger=0;a.age=0;
+ assert.equal(shearAnimal(w,a.id,p).reason,'ineligible');
+ a.age=SPECIES.sheep.adultHours;
+ assert.equal(shearAnimal(w,a.id,{x:NaN,z:a.z}).reason,'distance');
+ assert.equal(shearAnimal(w,a.id,{x:999,z:999}).reason,'distance');
+ assert.deepEqual(shearAnimal(w,a.id,p),{ok:true,amount:1});
+ assert.equal(p.wool,1);
+ const restored=JSON.parse(JSON.stringify(w));
+ assert.equal(shearAnimal(restored,a.id,p).reason,'cooldown');
+ restored.hour+=47;
+ assert.equal(shearAnimal(restored,a.id,p).reason,'cooldown');
+ restored.hour++;
+ assert.ok(shearAnimal(restored,a.id,p).ok);
+ assert.equal(p.wool,2);
+ b.owner='traveler';b.hunger=0;p.x=b.x;p.z=b.z;
+ assert.equal(shearAnimal(w,b.id,p).amount,2);
+ assert.equal(p.wool,4);
+ const deer=w.animals.find(a=>a.species==='deer');
+ deer.owner='traveler';deer.hunger=0;p.x=deer.x;p.z=deer.z;
+ assert.equal(shearAnimal(w,deer.id,p).reason,'ineligible');
+ assert.equal(p.wool,4);
 });
