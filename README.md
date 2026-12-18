@@ -59,3 +59,7 @@ Tests cover economy transactions, material quality, typed inventory, item proven
 6. Add authoritative multiplayer, accounts, persistence, transactions, ownership, and anti-cheat.
 
 This is an early interactive prototype, not a finished AAA MMORPG. The game has not yet been visually playtested in an actual browser in this development session.
+
+## Browser playtest
+
+GitHub Actions also installs Chromium, launches the real Three.js prototype and checks the start screen, village overview, inventory and save/reload flow. The job uploads two screenshots as the `browser-playtest` artifact. Browser execution is separate from the Node-only tests; local browser installation is required to run it outside CI.
