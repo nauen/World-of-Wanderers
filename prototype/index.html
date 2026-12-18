@@ -14,7 +14,7 @@ import {normalizeWoodInventory,collectWood,consumeWood,reconcileMarketWood} from
 import {normalizeItems,addCraftedItem,itemSalePrice} from './items.mjs';
 import {ACTIVITIES,createSettlement,stepSettlement,settlementSummary} from './settlement.mjs';
 import {findPath} from './navigation.mjs';
-import {SPECIES,createWildlife,feedAnimal,breedAnimals,compatibleMates,stepWildlife,ageScale,animalLabel} from './wildlife.mjs';
+import {SPECIES,createWildlife,feedAnimal,breedAnimals,compatibleMates,stepWildlife,ageScale,animalLabel,shearAnimal} from './wildlife.mjs';
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9abed0);scene.fog=new THREE.FogExp2(0x9abed0,.012);
 const camera=new THREE.PerspectiveCamera(73,innerWidth/innerHeight,.08,180);camera.rotation.order='YXZ';
@@ -141,7 +141,7 @@ const obstacleCells=new Map();
 for(const o of obstacles){const key=cellKey(o.x,o.z);if(!obstacleCells.has(key))obstacleCells.set(key,[]);obstacleCells.get(key).push(o);}
 
 let settlement=createSettlement(),wildlife=createWildlife(),started=false,selectedAnimal=null,pointerLockGraceUntil=0,skipPointerMove=true;
-let player={x:-6,z:3,yaw:0,pitch:0,wood:0,stone:0,plank:0,grain:0,craftSkill:10,lastQuality:0,coins:12,day:1.375,season:0},keys={},panel='',messageUntil=0;const seasons=['Frühling','Sommer','Herbst','Winter'];let market=createMarket();
+let player={x:-6,z:3,yaw:0,pitch:0,wood:0,stone:0,plank:0,grain:0,wool:0,craftSkill:10,lastQuality:0,coins:12,day:1.375,season:0},keys={},panel='',messageUntil=0;const seasons=['Frühling','Sommer','Herbst','Winter'];let market=createMarket();
 function note(s){$('message').textContent=s;messageUntil=performance.now()+4300}
 function near(){let result=null,best=Infinity;for(const o of interactables){
  if(o.npc||o.animal){const g=o.npc||o.animal;o.x=g.position.x;o.z=g.position.z}
@@ -191,7 +191,7 @@ function refreshPanel(){
  add('h3',{inventory:'Reisebeutel',craft:'Werkstatt',market:'Dorfmarkt',village:'Dorfgemeinschaft',herd:'Tierwelt',animal:'Tier beobachten'}[panel]);
  button('Schließen',()=>toggle(panel));
  if(panel==='inventory'){
-  [['Eiche',player.woodTypes.oak],['Kiefer',player.woodTypes.pine],['Stein',player.stone],['Bretter',player.plank],['Getreide',player.grain],['Münzen',player.coins]].forEach(([name,n])=>add('div',name+': '+n));
+  [['Eiche',player.woodTypes.oak],['Kiefer',player.woodTypes.pine],['Stein',player.stone],['Bretter',player.plank],['Getreide',player.grain],['Wolle',player.wool],['Münzen',player.coins]].forEach(([name,n])=>add('div',name+': '+n));
   for(const item of player.items.slice(-12).reverse())add('div',(MATERIALS[item.material]?.name||item.material)+' · Qualität '+item.quality+'/100');
  }else if(panel==='craft'){
   add('p','Handwerk '+player.craftSkill+'/100 · Letzte Qualität '+player.lastQuality+'/100');
@@ -224,6 +224,12 @@ function refreshPanel(){
   if(a.pregnancy)add('div','Trächtig · Geburt in '+Math.max(0,a.pregnancy.due-wildlife.hour)+' Spielstunden');
   const feed=button('Getreide füttern (1)',()=>feedSelectedAnimal(a.id));
   feed.disabled=player.grain<1||a.lastFed===wildlife.hour||Math.hypot(a.x-player.x,a.z-player.z)>3;
+  if(a.species==='sheep'&&a.owner==='traveler'&&a.age>=SPECIES.sheep.adultHours){
+   const remaining=Math.max(0,(a.nextShearHour??0)-wildlife.hour);
+   add('div',remaining?'Wolle wächst nach: '+remaining+' Spielstunden':'Schur möglich bei ausreichender Fütterung.');
+   const shear=button('Schaf scheren',()=>{const r=shearAnimal(wildlife,a.id,player);note(r.ok?r.amount+' Wolle gewonnen.':'Schur gerade nicht möglich.');refreshPanel();});
+   shear.disabled=remaining>0||a.hunger>65||Math.hypot(a.x-player.x,a.z-player.z)>3;
+  }
   for(const b of compatibleMates(wildlife,a.id))button('Verpaaren mit '+animalLabel(b),()=>breedSelectedAnimals(a.id,b.id));
  }else{
   const sum=settlementSummary(settlement);
