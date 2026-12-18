@@ -28,13 +28,15 @@ export function consumeWood(player,type,quantity){
  return true;
 }
 export function reconcileMarketWood(player,previousTotal,side){
- normalizeWoodInventory(player);
- // Market transactions change scalar wood; keep typed stock consistent.
- const expected=side==='buy'?previousTotal+1:previousTotal-1;
- if(player.wood!==expected)throw new Error('Market wood count mismatch');
- if(side==='buy')player.woodTypes.pine++;
- else if(player.woodTypes.pine>0)player.woodTypes.pine--;
- else if(player.woodTypes.oak>0)player.woodTypes.oak--;
- else throw new Error('Missing typed wood');
- return player.woodTypes;
+  if(!player.woodTypes||!Number.isSafeInteger(previousTotal)||previousTotal<0)throw new Error('Invalid typed inventory');
+  if(side!=='buy'&&side!=='sell')throw new RangeError('Invalid trade side');
+  const expected=side==='buy'?previousTotal+1:previousTotal-1;
+  if(player.wood!==expected)throw new Error('Market wood count mismatch');
+  const types=player.woodTypes;
+  if(!Number.isSafeInteger(types.oak)||types.oak<0||!Number.isSafeInteger(types.pine)||types.pine<0||types.oak+types.pine!==previousTotal)throw new Error('Typed inventory out of sync');
+  if(side==='buy')types.pine++;
+  else if(types.pine>0)types.pine--;
+  else if(types.oak>0)types.oak--;
+  else throw new Error('Missing typed wood');
+  return types;
 }
