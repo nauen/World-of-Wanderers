@@ -16,15 +16,19 @@ python3 -m http.server 8080
 
 Then visit **http://localhost:8080/prototype/**. Internet access is currently needed to load Three.js from jsDelivr.
 
-Controls: WASD move, mouse look, Shift sprint, E interact, C craft, I inventory, Esc unlock mouse. The Save button stores your traveler in browser localStorage.
+Controls: WASD move, mouse look, Shift sprint, E interact, C workshop, I inventory, V village overview, Esc close panels or unlock mouse. The Save button stores your traveler in browser localStorage.
 
 ## Current prototype features
 
 - Perspective 3D camera, shadows, fog, lighting, procedural forests, rocks, river, paths, village buildings, farmland, workshop and marketplace.
-- Moving villagers, proximity-based interactions, gathering timber and stone, crafting planks, trading, and a four-season clock.
+- Eight independent villagers with hunger, energy, adaptive work decisions, skill growth, hourly routines, visible routefinding and walk cycles. Their consumption, resource extraction, production and repairs change village stocks. Work output is simulated by the hourly model; visual travel follows the selected activity.
+- A day/night cycle (150 real seconds per game day) and seasonal lighting and vegetation. Timber replenishes every third day; stone is finite. Village inventory, resident states, resource depletion and condition persist in the local save.
+- Distinct oak and pine geometry and original procedural pixel-grass texture.
+- Explicit market buy/sell panel for wood, stone, planks and grain; inventory and settlement panels.
+- Individually recorded crafted items with quality and material; crafted planks may receive a quality bonus at sale.
 - Browser-local save state, including local market stocks and species-aware timber inventory. No server or multiplayer persistence yet.
 - Oak and pine are collected separately; workshops require the selected species. Existing local saves migrate their legacy wood to oak.
-- Deterministic market simulation with stock-dependent prices, NPC production/consumption, and inventory-safe transactions.
+- Stock-dependent prices, NPC production/consumption and guarded inventory transactions. The market is a shared village store; NPCs do not yet have private inventories or budgets.
 - Material properties, craft quality and skill progression.
 
 ## Design principles
@@ -43,14 +47,14 @@ Requires Node.js 20 or newer. From the repository root:
 node --test tests/*.test.mjs
 ```
 
-Tests cover economy transactions, material quality and typed inventory. The tests have not been executed in a real browser in this session.
+Tests cover economy transactions, material quality, typed inventory, item provenance, settlement decisions, resource regeneration, routefinding, client syntax and animation scheduling. A local integration smoke test with real Three.js geometry and a mocked DOM/WebGL renderer also exercises the hourly simulation, NPC movement, crafting, trade and saves. Run it with the pinned Three.js module downloaded locally (e.g. `curl -fsSL https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js -o three-check.mjs`, then `node scripts/smoke-client.mjs three-check.mjs`). This is not a real browser playtest.
 
 ## Next milestones
 
 1. Extract the single-file prototype into TypeScript modules and add automated browser tests.
 2. Add terrain chunks, water shaders, terrain collision, animations, richer authored assets, audio, and performance profiling.
 3. Build extensible material-property, crafting, workshop, inventory, and local market systems.
-4. Add NPC schedules, needs, and settlement simulation.
+4. Expand the existing NPC needs and schedules into personal households, budgets, spatial work and autonomous trading.
 5. Add animal ecology, domestication, heritable traits, and selective breeding.
 6. Add authoritative multiplayer, accounts, persistence, transactions, ownership, and anti-cheat.
 
