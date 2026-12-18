@@ -86,3 +86,19 @@ export function ageScale(a){
 export function animalLabel(a){
  return SPECIES[a.species].name+' '+a.id+' · '+(a.sex==='female'?'weiblich':'männlich');
 }
+
+/** Shearing is a repeatable, non-destructive source of wool from healthy tame adults. */
+export function shearAnimal(w,id,player){
+ const a=w.animals.find(a=>a.id===id);
+ if(!a)return {ok:false,reason:'missing'};
+ if(!Number.isFinite(player.x)||!Number.isFinite(player.z)||Math.hypot(a.x-player.x,a.z-player.z)>3)return {ok:false,reason:'distance'};
+ if(a.species!=='sheep'||a.owner!=='traveler'||a.age<SPECIES.sheep.adultHours||a.hunger>65)return {ok:false,reason:'ineligible'};
+ // Legacy saves and newly created animals have an initial full fleece.
+ if(w.hour<(a.nextShearHour??0))return {ok:false,reason:'cooldown'};
+ const wool=player.wool??0;
+ if(!Number.isSafeInteger(wool)||wool<0||wool>Number.MAX_SAFE_INTEGER-2)return {ok:false,reason:'inventory'};
+ const amount=a.traits.size>=110?2:1;
+ player.wool=wool+amount;
+ a.nextShearHour=w.hour+48;
+ return {ok:true,amount};
+}
