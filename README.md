@@ -1,37 +1,44 @@
 # World of Wanderers
 
-A first-person medieval sandbox about creating livelihoods, communities, and new forms of production in a persistent living world.
+An evolving, first-person, medieval 3D browser sandbox focused on emergent professions, trade, experimentation, and settlement life.
+
+## Technology decision
+
+**Three.js + WebGL for the client. No Unity.** The current prototype is a standalone HTML/JavaScript module loading Three.js from a CDN. Future development can introduce TypeScript, Vite, WebSockets, and a persistent authoritative backend without changing engines.
+
+## Play the prototype
+
+Open `prototype/index.html` through a local HTTP server (ES modules are best served over HTTP). From the repository root:
+
+```bash
+python3 -m http.server 8080
+```
+
+Then visit **http://localhost:8080/prototype/**. Internet access is currently needed to load Three.js from jsDelivr.
+
+Controls: WASD move, mouse look, Shift sprint, E interact, C craft, I inventory, Esc unlock mouse. The Save button stores your traveler in browser localStorage.
+
+## Current prototype features
+
+- Perspective 3D camera, shadows, fog, lighting, procedural forests, rocks, river, paths, village buildings, farmland, workshop and marketplace.
+- Moving villagers, proximity-based interactions, gathering timber and stone, crafting planks, trading, and a four-season clock.
+- Browser-local save state. No server, multiplayer, or economy persistence yet.
 
 ## Design principles
 
-- **No classes:** capabilities come from learned techniques, tools, material properties, and social relationships.
-- **No fixed profession list:** players combine operations into businesses and invent specialized goods.
+- **No classes:** capabilities arise from learned techniques, tools, material properties, and social relationships.
+- **No fixed professions:** players combine operations into businesses and invent specialized goods.
 - **Simulation before quests:** NPCs need food, shelter, warmth, tools, work, transport, and community.
-- **Player agency:** villages grow through construction, trade, animal domestication, selective breeding, and experimentation.
+- **Player agency:** villages grow through construction, trade, domestication, selective breeding, and experimentation.
 - **Persistent causality:** seasons, harvests, resources, supply, demand, and decisions change the world.
-- **Coherent visuals:** handcrafted-feeling pixel-art environments with atmospheric lighting and layered ambience.
 
-## First playable milestone
+## Next milestones
 
-A browser-based, dependency-free first-person pixel-art exploration prototype with a procedural landscape, settlements, interactive gathering, simple crafting, trade, and seasonal simulation. This is a **prototype**, not yet a multiplayer MMORPG or AAA release.
+1. Extract the single-file prototype into TypeScript modules and add automated browser tests.
+2. Add terrain chunks, water shaders, terrain collision, animations, richer authored assets, audio, and performance profiling.
+3. Build extensible material-property, crafting, workshop, inventory, and local market systems.
+4. Add NPC schedules, needs, and settlement simulation.
+5. Add animal ecology, domestication, heritable traits, and selective breeding.
+6. Add authoritative multiplayer, accounts, persistence, transactions, ownership, and anti-cheat.
 
-## Long-term architecture
-
-- **Client:** immersive first-person rendering and interaction, eventually a dedicated 3D engine.
-- **Authoritative server:** persistent simulation ticks, player actions, ownership, permissions, inventories, and economy.
-- **World model:** spatial chunks, ecological populations, soil/water/weather, settlement infrastructure, production networks.
-- **Production graph:** composable material transformations and machine/tool constraints rather than a fixed recipe/profession tree.
-- **Animal genetics:** heritable traits, population diversity, domestication, breeding, and husbandry trade-offs.
-- **Economy:** local stock, transport costs, dynamic price discovery, contracts, player shops, NPC budgets.
-- **Persistence:** event log plus snapshots; anti-duplication and transactional exchanges.
-
-## Delivery sequence
-
-1. Playable exploration and interaction loop.
-2. Inventory, material properties, workshops, and local trade.
-3. NPC schedules, needs, and settlement development.
-4. Animal populations, domestication, and inheritance.
-5. Authoritative multiplayer, persistent world, permissions, and security.
-6. Content, performance, accessibility, playtesting, and polish.
-
-The full scope requires iterative development, testing, and substantial original content; it cannot be responsibly represented as complete in an initial commit.
+This is an early interactive prototype, not a finished AAA MMORPG. The game has not yet been visually playtested in an actual browser in this development session.
