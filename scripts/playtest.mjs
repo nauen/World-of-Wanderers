@@ -20,10 +20,10 @@ const server=createServer(async(req,res)=>{
  }catch(e){if(!res.headersSent)res.writeHead(404);res.end();}
 });
 await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok)});
-let browser;
+let browser,page;
 try{
  browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
- const page=await browser.newPage({viewport:{width:1280,height:720}});
+ page=await browser.newPage({viewport:{width:1280,height:720}});
  const errors=[];page.on('pageerror',error=>errors.push(String(error)));
  await page.route('https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js',route=>route.fulfill({path:three,contentType:'text/javascript'}));
  page.setDefaultTimeout(90000);
@@ -46,6 +46,7 @@ try{
  assert.equal(saved.settlement.agents.length,8);
  assert.ok(Object.keys(saved.resources).length>10);
  assert.equal(saved.wildlife.animals.length,8);
+ assert.ok(Math.abs(saved.player.pitch)<.2,'Spawn camera must look forward, not at the sky');
  await page.reload();
  await page.locator('#enter').click();
  await page.keyboard.press('v');
@@ -63,6 +64,7 @@ try{
  });
  await page.reload();
  await page.locator('#enter').click();
+ await page.waitForFunction(()=>document.getElementById('target').textContent.includes('beobachten'),{},{timeout:20000});
  await page.keyboard.press('e');
  await page.getByText('Tier beobachten',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Getreide füttern (1)',exact:true}).click();
@@ -71,7 +73,9 @@ try{
  assert.deepEqual(errors,[]);
  console.log('Chromium/WebGL playtest passed; screenshots saved to '+output);
 }catch(error){
- console.error(error);process.exitCode=1;
+ console.error(error);
+ if(page){await page.screenshot({path:resolve(output,'failure.png')}).catch(()=>{});console.error(await page.locator('#target').textContent().catch(()=>''));}
+ process.exitCode=1;
 }finally{
  await browser?.close();
  await new Promise(ok=>server.close(ok));
