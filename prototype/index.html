@@ -19,7 +19,7 @@ const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9abed0);scene.fog=new THREE.FogExp2(0x9abed0,.012);
 const camera=new THREE.PerspectiveCamera(73,innerWidth/innerHeight,.08,180);camera.rotation.order='YXZ';
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;document.body.prepend(renderer.domElement);
-const ambient=new THREE.HemisphereLight(0xcde5ff,0x54613d,2.1);scene.add(ambient);const sun=new THREE.DirectionalLight(0xffdb9c,2.5);sun.position.set(-35,60,-28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-85;sun.shadow.camera.right=85;sun.shadow.camera.top=85;sun.shadow.camera.bottom=-85;sun.shadow.normalBias=.045;sun.shadow.bias=-.00015;scene.add(sun);
+const ambient=new THREE.HemisphereLight(0xcde5ff,0x54613d,2.1);scene.add(ambient);const sun=new THREE.DirectionalLight(0xffdb9c,2.5);sun.position.set(-35,60,-28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-85;sun.shadow.camera.right=85;sun.shadow.camera.top=85;sun.shadow.camera.bottom=-85;sun.shadow.normalBias=.09;sun.shadow.bias=-.00035;scene.add(sun);
 const mats={grass:new THREE.MeshStandardMaterial({color:0x688d4c,roughness:1}),grass2:new THREE.MeshStandardMaterial({color:0x769a56,roughness:1}),path:new THREE.MeshStandardMaterial({color:0xa68b60,roughness:1}),wood:new THREE.MeshStandardMaterial({color:0x795335,roughness:1}),wood2:new THREE.MeshStandardMaterial({color:0x9e7447,roughness:1}),leaf:new THREE.MeshStandardMaterial({color:0x3c703a,roughness:1,flatShading:true}),leaf2:new THREE.MeshStandardMaterial({color:0x527f43,roughness:1,flatShading:true}),stone:new THREE.MeshStandardMaterial({color:0x85867c,roughness:1,flatShading:true}),wall:new THREE.MeshStandardMaterial({color:0xc2aa81,roughness:1}),roof:new THREE.MeshStandardMaterial({color:0x74483b,roughness:1}),water:new THREE.MeshStandardMaterial({color:0x3d889c,roughness:.27,metalness:.1,transparent:true,opacity:.85}),field:new THREE.MeshStandardMaterial({color:0xb39d52}),skin:new THREE.MeshStandardMaterial({color:0xd9a778}),cloth:new THREE.MeshStandardMaterial({color:0x54718c}),market:new THREE.MeshStandardMaterial({color:0xb68146}),dark:new THREE.MeshStandardMaterial({color:0x342c28})};
 function mesh(geo,mat,parent=scene){const m=new THREE.Mesh(geo,mat);m.castShadow=mat!==mats.path&&mat!==mats.grass2&&mat!==mats.water;m.receiveShadow=true;parent.add(m);return m}
 function box(w,h,d,mat,x,y,z,parent=scene){const m=mesh(new THREE.BoxGeometry(w,h,d),mat,parent);m.position.set(x,y,z);return m}
@@ -127,7 +127,7 @@ function npc(x,z,name,i){
  addInteract('villager',x,z,{name,npc:g,agentId:i});
 }
 function build(){for(let z=-62;z<62;z+=2)for(let x=-62;x<62;x+=2){const r=hash(x,z),nearVillage=Math.hypot(x+6,z+3)<19,river=Math.abs(x-riverX(z))<3.2;if(river){box(2,.035,2,mats.water,x,.04,z);continue}if(!nearVillage&&r>.82&&r<.93)tree(x+.4,z+.4);else if(!nearVillage&&r>.71&&r<.74)rock(x+.4,z+.4);else if(r>.40&&r<.48){const t=box(.6,.015,.6,mats.grass2,x,.02,z);t.rotation.y=r*6}}
-for(let z=-20;z<15;z+=2)if(z<=-6||z>=0)box(3,.025,2,mats.path,-6,.024,z);for(let x=-17;x<8;x+=2)box(2,.025,3,mats.path,x,.024,-3);box(3,.025,.5,mats.path,-6,.024,-1.25);box(3,.025,.5,mats.path,-6,.024,-4.75);
+box(3,.025,16.5,mats.path,-6,.024,-12.75);box(26,.025,3,mats.path,-5,.024,-3);box(3,.025,16.5,mats.path,-6,.024,6.75);
 house(-12,-11);house(1,-12);house(-15,3);house(1,6,'workshop');house(-7,8,'market');field(-16,12);tree(-2,-18,'pine');tree(-10,-19,'oak');tree(6,-16,'pine');tree(9,-12,'oak');rock(9,1);rock(11,3);cylinder(1.05,1.05,1.1,mats.stone,-5,.55,-9);addInteract('well',-5,-9);obstacles.push({x:-5,z:-9,r:1});
 ['Ada','Borin','Mira','Edwin','Sella','Tomas','Iris','Hugo'].forEach((name,i)=>npc(-11+(i%4)*2,-6+Math.floor(i/4)*2,name,i));
 for(let z=-60;z<60;z+=5){const x=riverX(z);for(const side of [-1,1]){const r=hash(z,side);if(r>.3)rock(x+side*4.4,z+.6)}}
@@ -140,7 +140,7 @@ const cellKey=(x,z)=>Math.floor(x/4)+':'+Math.floor(z/4);
 const obstacleCells=new Map();
 for(const o of obstacles){const key=cellKey(o.x,o.z);if(!obstacleCells.has(key))obstacleCells.set(key,[]);obstacleCells.get(key).push(o);}
 
-let settlement=createSettlement(),wildlife=createWildlife(),started=false,selectedAnimal=null;
+let settlement=createSettlement(),wildlife=createWildlife(),started=false,selectedAnimal=null,pointerLockGraceUntil=0,skipPointerMove=true;
 let player={x:-6,z:3,yaw:0,pitch:0,wood:0,stone:0,plank:0,grain:0,craftSkill:10,lastQuality:0,coins:12,day:1.375,season:0},keys={},panel='',messageUntil=0;const seasons=['Frühling','Sommer','Herbst','Winter'];let market=createMarket();
 function note(s){$('message').textContent=s;messageUntil=performance.now()+4300}
 function near(){let result=null,best=Infinity;for(const o of interactables){
@@ -303,7 +303,7 @@ function updateAnimals(dt){
   const dist=Math.hypot(a.x-player.x,a.z-player.z);
   // Stay approachable when a traveler is nearby; otherwise roam within the home range.
   let moving=false;
-  if(dist>(a.owner?2.2:1.65)){
+  if(!(panel==='animal'&&selectedAnimal===a.id&&dist<3.2)&&dist>(a.owner?2.2:1.65)){
    if(!v.waypoint||Math.hypot(a.x-v.waypoint.x,a.z-v.waypoint.z)<.2){
     const t=wildlife.hour*.8+a.id*2.399+Math.floor(v.phase)*.8;
     const r=a.owner?2.8:5.0;
@@ -397,6 +397,13 @@ function frame(){
  renderer.render(scene,camera);
 }
 renderer.setAnimationLoop(frame);
-window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat||!started)return;if(e.code==='Escape'&&panel){toggle(panel);return}if(e.code==='KeyV')toggle('village');if(e.code==='KeyB')toggle('herd');if(e.code==='KeyE'&&!panel)interact();if(e.code==='KeyC')toggle('craft');if(e.code==='KeyI')toggle('inventory')});window.addEventListener('keyup',e=>keys[e.code]=false);document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*.0025;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch-e.movementY*.0025))}});
-$('enter').onclick=()=>{started=true;renderer.domElement.requestPointerLock?.();$('start').style.display='none'};renderer.domElement.onclick=()=>{if(started&&!panel)renderer.domElement.requestPointerLock?.()};$('village').onclick=()=>toggle('village');$('herd').onclick=()=>toggle('herd');window.addEventListener('blur',()=>{keys={}});document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)keys={}});$('inventory').onclick=()=>toggle('inventory');$('craft').onclick=()=>toggle('craft');$('save').onclick=save;$('reset').onclick=()=>{if(confirm('Neuen Spielstand beginnen?')){localStorage.removeItem('wow-three-v1');location.reload()}};window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat||!started)return;if(e.code==='Escape'&&panel){toggle(panel);return}if(e.code==='KeyV')toggle('village');if(e.code==='KeyB')toggle('herd');if(e.code==='KeyE'&&!panel)interact();if(e.code==='KeyC')toggle('craft');if(e.code==='KeyI')toggle('inventory')});window.addEventListener('keyup',e=>keys[e.code]=false);document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){
+ if(skipPointerMove){skipPointerMove=false;return;}
+ if(performance.now()<pointerLockGraceUntil)return;
+ // Ignore synthetic cursor recentering jumps when entering pointer lock.
+ if(Math.abs(e.movementX)>180||Math.abs(e.movementY)>180)return;
+ player.yaw-=e.movementX*.0025;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch-e.movementY*.0025));
+}});
+function lockPointer(){skipPointerMove=true;pointerLockGraceUntil=performance.now()+220;const request=renderer.domElement.requestPointerLock?.();request?.catch?.(()=>{});}
+$('enter').onclick=()=>{started=true;$('start').style.display='none';lockPointer()};renderer.domElement.onclick=()=>{if(started&&!panel)lockPointer()};$('village').onclick=()=>toggle('village');$('herd').onclick=()=>toggle('herd');window.addEventListener('blur',()=>{keys={}});document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement){keys={}}else{skipPointerMove=true;pointerLockGraceUntil=performance.now()+220}});$('inventory').onclick=()=>toggle('inventory');$('craft').onclick=()=>toggle('craft');$('save').onclick=save;$('reset').onclick=()=>{if(confirm('Neuen Spielstand beginnen?')){localStorage.removeItem('wow-three-v1');location.reload()}};window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
