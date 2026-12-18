@@ -19,3 +19,7 @@ jobs:
           node --check prototype/materials.mjs
           node --check prototype/inventory.mjs
           node --check prototype/items.mjs
+      - name: Run integrated client smoke test
+        run: |
+          curl -fsSL --retry 2 https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js -o "${RUNNER_TEMP}/three-check.mjs"
+          node scripts/smoke-client.mjs "${RUNNER_TEMP}/three-check.mjs"
