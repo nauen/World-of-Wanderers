@@ -70,6 +70,28 @@ try{
  await page.getByRole('button',{name:'Getreide füttern (1)',exact:true}).click();
  await page.getByText(/Vertrauen 35/).waitFor();
  await page.screenshot({path:resolve(output,'animal-interaction.png')});
+ // Seed a tame adult to verify the shearing UI and persisted cooldown.
+ await page.evaluate(()=>{
+  const key='wow-three-v1',state=JSON.parse(localStorage.getItem(key)),a=state.wildlife.animals[0];
+  Object.assign(a,{owner:'traveler',trust:100,hunger:0});
+  localStorage.setItem(key,JSON.stringify(state));
+ });
+ await page.reload();
+ await page.locator('#enter').click();
+ await page.waitForFunction(()=>document.getElementById('target').textContent.includes('beobachten'));
+ await page.keyboard.press('e');
+ const shear=page.getByRole('button',{name:'Schaf scheren',exact:true});
+ await shear.click();
+ await page.getByText(/Wolle wächst nach:/).waitFor();
+ assert.ok(await shear.isDisabled());
+ await page.getByRole('button',{name:'Schließen',exact:true}).click();
+ await page.keyboard.press('i');
+ await page.getByText('Wolle: 1',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Schließen',exact:true}).click();
+ await page.locator('#save').click();
+ const woolSave=await page.evaluate(()=>JSON.parse(localStorage.getItem('wow-three-v1')));
+ assert.equal(woolSave.player.wool,1);
+ assert.ok(woolSave.wildlife.animals[0].nextShearHour>woolSave.wildlife.hour);
  assert.deepEqual(errors,[]);
  console.log('Chromium/WebGL playtest passed; screenshots saved to '+output);
 }catch(error){
