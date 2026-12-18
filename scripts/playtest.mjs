@@ -45,10 +45,29 @@ try{
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('wow-three-v1')));
  assert.equal(saved.settlement.agents.length,8);
  assert.ok(Object.keys(saved.resources).length>10);
+ assert.equal(saved.wildlife.animals.length,8);
  await page.reload();
  await page.locator('#enter').click();
  await page.keyboard.press('v');
  await page.getByText(/8 Bewohner/).waitFor();
+ await page.getByRole('button',{name:'Schließen',exact:true}).click();
+ await page.keyboard.press('b');
+ await page.getByText('Tierwelt',{exact:true}).waitFor();
+ await page.getByText(/8 Tiere/).waitFor();
+ await page.screenshot({path:resolve(output,'wildlife-overview.png')});
+ // Test an animal interaction in a seeded save, using the public game UI.
+ await page.evaluate(()=>{
+  const key='wow-three-v1',state=JSON.parse(localStorage.getItem(key)),a=state.wildlife.animals[0];
+  Object.assign(state.player,{x:a.x+1.5,z:a.z,yaw:Math.PI/2,pitch:-.28,grain:2});
+  localStorage.setItem(key,JSON.stringify(state));
+ });
+ await page.reload();
+ await page.locator('#enter').click();
+ await page.keyboard.press('e');
+ await page.getByText('Tier beobachten',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Getreide füttern (1)',exact:true}).click();
+ await page.getByText(/Vertrauen 35/).waitFor();
+ await page.screenshot({path:resolve(output,'animal-interaction.png')});
  assert.deepEqual(errors,[]);
  console.log('Chromium/WebGL playtest passed; screenshots saved to '+output);
 }catch(error){
