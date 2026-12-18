@@ -22,7 +22,10 @@ Controls: WASD move, mouse look, Shift sprint, E interact, C craft, I inventory,
 
 - Perspective 3D camera, shadows, fog, lighting, procedural forests, rocks, river, paths, village buildings, farmland, workshop and marketplace.
 - Moving villagers, proximity-based interactions, gathering timber and stone, crafting planks, trading, and a four-season clock.
-- Browser-local save state. No server, multiplayer, or economy persistence yet.
+- Browser-local save state, including local market stocks and species-aware timber inventory. No server or multiplayer persistence yet.
+- Oak and pine are collected separately; workshops require the selected species. Existing local saves migrate their legacy wood to oak.
+- Deterministic market simulation with stock-dependent prices, NPC production/consumption, and inventory-safe transactions.
+- Material properties, craft quality and skill progression.
 
 ## Design principles
 
@@ -31,6 +34,16 @@ Controls: WASD move, mouse look, Shift sprint, E interact, C craft, I inventory,
 - **Simulation before quests:** NPCs need food, shelter, warmth, tools, work, transport, and community.
 - **Player agency:** villages grow through construction, trade, domestication, selective breeding, and experimentation.
 - **Persistent causality:** seasons, harvests, resources, supply, demand, and decisions change the world.
+
+## Tests
+
+Requires Node.js 20 or newer. From the repository root:
+
+```bash
+node --test tests/*.test.mjs
+```
+
+Tests cover economy transactions, material quality and typed inventory. The tests have not been executed in a real browser in this session.
 
 ## Next milestones
 
