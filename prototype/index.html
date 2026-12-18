@@ -1,58 +1,269 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>World of Wanderers · Three.js</title>
 <style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#101b1b;color:#f4e7c7;font:15px Georgia,serif}canvas{display:block}#hud{position:absolute;top:15px;left:15px;background:#10211edc;border:1px solid #a48b56;padding:13px 17px;line-height:1.55;pointer-events:none;max-width:370px}#hud b{font-size:21px;color:#ebcb88}#hud small{color:#d1c5a6}#buttons{position:absolute;top:15px;right:15px;display:flex;gap:6px;flex-wrap:wrap;justify-content:end;max-width:400px}button{background:#344f3c;color:#f9edcb;border:1px solid #a18c61;padding:9px 12px;cursor:pointer;font:14px Georgia}button:hover{background:#526e50}#panel{display:none;position:absolute;right:15px;top:66px;background:#10211ef0;border:1px solid #a18c61;padding:17px;min-width:220px;line-height:1.9}#panel.open{display:block}#cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:26px sans-serif;text-shadow:0 1px 3px black;pointer-events:none}#message{position:absolute;bottom:104px;left:50%;transform:translateX(-50%);background:#10211eea;border:1px solid #b9a16c;padding:11px 20px;text-align:center;max-width:85vw;min-width:260px;pointer-events:none}#help{position:absolute;bottom:15px;left:15px;background:#10211edc;border:1px solid #7d7655;padding:11px 15px;line-height:1.5;max-width:650px}#start{position:absolute;inset:0;display:grid;place-items:center;background:#091710aa;z-index:5}#start>div{background:#152820f5;border:1px solid #bca371;padding:35px;text-align:center;max-width:500px}#start h1{font-size:36px;color:#efce8c;margin:0 0 15px}#start p{line-height:1.7}#start button{font-size:19px;padding:12px 28px}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#101b1b;color:#f4e7c7;font:15px Georgia,serif}canvas{display:block}#hud{position:absolute;top:15px;left:15px;background:#10211edc;border:1px solid #a48b56;padding:13px 17px;line-height:1.55;pointer-events:none;max-width:370px}#hud b{font-size:21px;color:#ebcb88}#hud small{color:#d1c5a6}#buttons{position:absolute;top:15px;right:15px;display:flex;gap:6px;flex-wrap:wrap;justify-content:end;max-width:500px}button{background:#344f3c;color:#f9edcb;border:1px solid #a18c61;padding:9px 12px;cursor:pointer;font:14px Georgia}button:hover{background:#526e50}#panel{display:none;position:absolute;right:15px;top:66px;background:#10211ef0;border:1px solid #a18c61;padding:17px;min-width:220px;line-height:1.9}#panel.open{display:block;max-height:75vh;overflow:auto;max-width:min(360px,90vw)}#panel h3{margin:8px 0;color:#ebcb88}#panel button{margin:3px 4px 3px 0}#panel button:disabled{opacity:.42;cursor:default}.marketRow{padding-top:8px;border-top:1px solid #756b4b}.marketRow b{display:block}#cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:26px sans-serif;text-shadow:0 1px 3px black;pointer-events:none}#message{position:absolute;bottom:104px;left:50%;transform:translateX(-50%);background:#10211eea;border:1px solid #b9a16c;padding:11px 20px;text-align:center;max-width:85vw;min-width:260px;pointer-events:none}#help{position:absolute;bottom:15px;left:15px;background:#10211edc;border:1px solid #7d7655;padding:11px 15px;line-height:1.5;max-width:650px}#start{position:absolute;inset:0;display:grid;place-items:center;background:#091710aa;z-index:5}#start>div{background:#152820f5;border:1px solid #bca371;padding:35px;text-align:center;max-width:500px}#start h1{font-size:36px;color:#efce8c;margin:0 0 15px}#start p{line-height:1.7}#start button{font-size:19px;padding:12px 28px}
 </style></head><body>
-<div id="hud"><b>WORLD OF WANDERERS</b><div id="status"></div><small id="target"></small></div><div id="buttons"><button id="inventory">Beutel [I]</button><button id="craft">Herstellen [C]</button><button id="save">Speichern</button><button id="reset">Neustart</button></div><div id="panel"></div><div id="cross">+</div><div id="message">Willkommen in der Welt der Wanderer.</div><div id="help">WASD: Bewegung · Maus: Blick · Shift: Rennen · E: Interaktion · C: Herstellen · I: Inventar · Esc: Maus freigeben<br>Erkunde das Dorf, sammle Holz und Stein und verkaufe gefertigte Waren am Markt.</div>
+<div id="hud"><b>WORLD OF WANDERERS</b><div id="status"></div><small id="target"></small></div><div id="buttons"><button id="inventory">Beutel [I]</button><button id="craft">Herstellen [C]</button><button id="village">Dorf [V]</button><button id="save">Speichern</button><button id="reset">Neustart</button></div><div id="panel"></div><div id="cross">+</div><div id="message">Willkommen in der Welt der Wanderer.</div><div id="help">WASD: Bewegung · Maus: Blick · Shift: Rennen · E: Interaktion · C: Werkstatt · I: Inventar · V: Dorf · Esc: Menü schließen / Maus freigeben<br>Sammle Eiche oder Kiefer, arbeite in der Werkstatt und handle am Dorfmarkt.</div>
 <div id="start"><div><h1>World of Wanderers</h1><p>Eine lebendige mittelalterliche Welt beginnt mit deinen ersten Schritten. Entdecke Wälder, Flüsse, Werkstätten und Menschen.</p><button id="enter">Welt betreten</button><p><small>Three.js · echte 3D-Geometrie · lokale Spielstände</small></p></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {createMarket,quote,trade,advanceMarket} from './economy.mjs';
+import {createMarket,quote,trade} from './economy.mjs';
 import {craftFromInventory,MATERIALS} from './materials.mjs';
 import {normalizeWoodInventory,collectWood,consumeWood,reconcileMarketWood} from './inventory.mjs';
 import {normalizeItems,addCraftedItem,itemSalePrice} from './items.mjs';
+import {ACTIVITIES,createSettlement,stepSettlement,settlementSummary} from './settlement.mjs';
+import {findPath} from './navigation.mjs';
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9abed0);scene.fog=new THREE.FogExp2(0x9abed0,.012);
 const camera=new THREE.PerspectiveCamera(73,innerWidth/innerHeight,.08,180);camera.rotation.order='YXZ';
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;document.body.prepend(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xcde5ff,0x54613d,2.1));const sun=new THREE.DirectionalLight(0xffdb9c,2.5);sun.position.set(-35,60,-28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-85;sun.shadow.camera.right=85;sun.shadow.camera.top=85;sun.shadow.camera.bottom=-85;sun.shadow.normalBias=.025;scene.add(sun);
+const ambient=new THREE.HemisphereLight(0xcde5ff,0x54613d,2.1);scene.add(ambient);const sun=new THREE.DirectionalLight(0xffdb9c,2.5);sun.position.set(-35,60,-28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-85;sun.shadow.camera.right=85;sun.shadow.camera.top=85;sun.shadow.camera.bottom=-85;sun.shadow.normalBias=.025;scene.add(sun);
 const mats={grass:new THREE.MeshStandardMaterial({color:0x688d4c,roughness:1}),grass2:new THREE.MeshStandardMaterial({color:0x769a56,roughness:1}),path:new THREE.MeshStandardMaterial({color:0xa68b60,roughness:1}),wood:new THREE.MeshStandardMaterial({color:0x795335,roughness:1}),wood2:new THREE.MeshStandardMaterial({color:0x9e7447,roughness:1}),leaf:new THREE.MeshStandardMaterial({color:0x3c703a,roughness:1,flatShading:true}),leaf2:new THREE.MeshStandardMaterial({color:0x527f43,roughness:1,flatShading:true}),stone:new THREE.MeshStandardMaterial({color:0x85867c,roughness:1,flatShading:true}),wall:new THREE.MeshStandardMaterial({color:0xc2aa81,roughness:1}),roof:new THREE.MeshStandardMaterial({color:0x74483b,roughness:1}),water:new THREE.MeshStandardMaterial({color:0x3d889c,roughness:.27,metalness:.1,transparent:true,opacity:.85}),field:new THREE.MeshStandardMaterial({color:0xb39d52}),skin:new THREE.MeshStandardMaterial({color:0xd9a778}),cloth:new THREE.MeshStandardMaterial({color:0x54718c}),market:new THREE.MeshStandardMaterial({color:0xb68146}),dark:new THREE.MeshStandardMaterial({color:0x342c28})};
 function mesh(geo,mat,parent=scene){const m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function box(w,h,d,mat,x,y,z,parent=scene){const m=mesh(new THREE.BoxGeometry(w,h,d),mat,parent);m.position.set(x,y,z);return m}
 function cylinder(rt,rb,h,mat,x,y,z,parent=scene,n=8){const m=mesh(new THREE.CylinderGeometry(rt,rb,h,n),mat,parent);m.position.set(x,y,z);return m}
 let seed=93847;function hash(x,z){const v=Math.sin(x*127.1+z*311.7+seed*.01)*43758.5453;return v-Math.floor(v)}
 const world=128,obstacles=[],interactables=[],villagers=[];const riverX=z=>19+3*Math.sin(z*.09);
+function groundTexture(){
+ const size=32,data=new Uint8Array(size*size*4);
+ for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+  const v=205+Math.floor(hash(i+123,j+51)*50),k=(j*size+i)*4;
+  data[k]=v;data[k+1]=v;data[k+2]=Math.max(0,v-7);data[k+3]=255;
+ }
+ const t=new THREE.DataTexture(data,size,size);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(32,32);
+ t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapNearestFilter;t.generateMipmaps=true;t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t;
+}
+mats.grass.map=groundTexture();
 const ground=mesh(new THREE.PlaneGeometry(world,world),mats.grass);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
-function addInteract(type,x,z,extra={}){interactables.push({type,x,z,stock:extra.stock??999,...extra})}
-function tree(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(.19,.27,2.4,mats.wood,0,1.2,0,g);for(let i=0;i<3;i++){const c=mesh(new THREE.ConeGeometry(1.45-i*.22,2.4,7),i%2?mats.leaf2:mats.leaf,g);c.position.y=2.3+i*.75}addInteract('tree',x,z,{stock:3,group:g,woodType:hash(Math.floor(x),Math.floor(z))>.48?'oak':'pine'})}
-function rock(x,z){const m=mesh(new THREE.DodecahedronGeometry(.65,0),mats.stone);m.position.set(x,.44,z);m.scale.set(1,.7,.9);addInteract('rock',x,z,{stock:4,group:m})}
+function addInteract(type,x,z,extra={}){interactables.push({id:type+':'+x+':'+z,type,x,z,stock:extra.stock??999,...extra})}
+function tree(x,z,forcedType){
+ const woodType=forcedType||(hash(x+101,z-77)>.48?'oak':'pine');
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ cylinder(.19,.27,2.4,mats.wood,0,1.2,0,g);
+ if(woodType==='pine'){
+  for(let i=0;i<3;i++){const c=mesh(new THREE.ConeGeometry(1.35-i*.2,2.3,7),mats.leaf,g);c.position.y=2.3+i*.75}
+ }else{
+  for(const [a,b,c,r] of [[0,3.35,0,1.6],[-.9,2.9,.2,1.1],[.85,3.05,-.2,1.2]]){
+   const crown=mesh(new THREE.IcosahedronGeometry(r,1),mats.leaf2,g);crown.position.set(a,b,c);
+  }
+ }
+ g.scale.setScalar(.85+hash(x-31,z+17)*.35);
+ addInteract('tree',x,z,{stock:3,group:g,woodType});obstacles.push({x,z,r:.22});
+}
+function rock(x,z){const m=mesh(new THREE.DodecahedronGeometry(.65,0),mats.stone);m.position.set(x,.44,z);m.scale.set(1,.7,.9);addInteract('rock',x,z,{stock:4,group:m});obstacles.push({x,z,r:.5})}
 function house(x,z,type='house'){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(4,3.2,3.8,mats.wall,0,1.6,0,g);const roof=mesh(new THREE.ConeGeometry(3.55,2.2,4),mats.roof,g);roof.position.y=4.15;roof.rotation.y=Math.PI/4;box(.85,1.65,.12,mats.dark,0,.83,1.96,g);for(const xx of [-1.25,1.25])box(.7,.65,.13,mats.wood2,xx,2.1,1.96,g);if(type==='workshop'){box(1.6,.9,1.2,mats.wood2,2.6,.45,0,g);cylinder(.3,.3,.85,mats.stone,2.6,1.3,0,g)}if(type==='market'){box(2.4,.95,1.4,mats.wood2,-2.5,.75,1,g);const awning=box(3.1,.14,2,mats.market,-2.5,2,1,g);awning.rotation.z=.12}addInteract(type,x,z);obstacles.push({x,z,r:2.1})}
 function field(x,z){box(7,.12,5,mats.field,x,.07,z);for(let a=-2;a<=2;a++)for(let b=-3;b<=3;b++){const c=mesh(new THREE.ConeGeometry(.15,.55,4),mats.leaf2);c.position.set(x+b*.85,.35,z+a*.85)}addInteract('field',x,z)}
-function npc(x,z,name,i){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(.38,.47,1.2,i%2?mats.cloth:mats.market,0,1,0,g,9);const head=mesh(new THREE.SphereGeometry(.31,10,8),mats.skin,g);head.position.y=1.88;box(.23,.75,.22,mats.wood, -.22,.4,0,g);box(.23,.75,.22,mats.wood,.22,.4,0,g);villagers.push({x,z,homeX:x,homeZ:z,name,group:g,phase:i*2.7});addInteract('villager',x,z,{name,npc:g})}
+function npc(x,z,name,i){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ cylinder(.31,.43,1.05,i%2?mats.cloth:mats.market,0,1.14,0,g,9);
+ const head=mesh(new THREE.SphereGeometry(.27,10,8),mats.skin,g);head.position.y=1.84;
+ const hair=mesh(new THREE.SphereGeometry(.28,10,8),mats.wood,g);hair.scale.y=.57;hair.position.y=1.97;
+ const limbs=[];
+ for(const sign of [-1,1]){
+  const leg=new THREE.Group();leg.position.set(sign*.16,.73,0);g.add(leg);
+  box(.22,.6,.23,mats.wood,0,-.3,0,leg);box(.25,.15,.35,mats.dark,0,-.65,.06,leg);
+  const arm=new THREE.Group();arm.position.set(sign*.38,1.47,0);g.add(arm);box(.19,.48,.2,i%2?mats.cloth:mats.market,0,-.24,0,arm);box(.16,.18,.17,mats.skin,0,-.53,0,arm);
+  limbs.push({leg,arm,sign});
+ }
+ villagers.push({id:i,homeX:x,homeZ:z,name,group:g,limbs,phase:0,path:[],destination:''});
+ addInteract('villager',x,z,{name,npc:g,agentId:i});
+}
 function build(){for(let z=-62;z<62;z+=2)for(let x=-62;x<62;x+=2){const r=hash(x,z),nearVillage=Math.hypot(x+6,z+3)<19,river=Math.abs(x-riverX(z))<3.2;if(river){box(2,.035,2,mats.water,x,.04,z);continue}if(!nearVillage&&r>.82&&r<.93)tree(x+.4,z+.4);else if(!nearVillage&&r>.71&&r<.74)rock(x+.4,z+.4);else if(r>.40&&r<.48){const t=box(.6,.015,.6,mats.grass2,x,.02,z);t.rotation.y=r*6}}
 for(let z=-20;z<15;z+=2)box(3,.035,2,mats.path,-6,.04,z);for(let x=-17;x<8;x+=2)box(2,.035,3,mats.path,x,.05,-3);
-house(-12,-11);house(1,-12);house(-15,3);house(1,6,'workshop');house(-7,8,'market');field(-16,12);cylinder(1.05,1.05,1.1,mats.stone,-5,.55,-9);addInteract('well',-5,-9);obstacles.push({x:-5,z:-9,r:1});
-['Ada','Borin','Mira','Edwin','Sella','Tomas','Iris','Hugo'].forEach((name,i)=>npc(-12+hash(i,8)*14,-9+hash(i,9)*15,name,i));
+house(-12,-11);house(1,-12);house(-15,3);house(1,6,'workshop');house(-7,8,'market');field(-16,12);tree(-2,-18,'pine');tree(-10,-19,'oak');tree(6,-16,'pine');tree(9,-12,'oak');rock(9,1);rock(11,3);cylinder(1.05,1.05,1.1,mats.stone,-5,.55,-9);addInteract('well',-5,-9);obstacles.push({x:-5,z:-9,r:1});
+['Ada','Borin','Mira','Edwin','Sella','Tomas','Iris','Hugo'].forEach((name,i)=>npc(-5+(i%4)*2,-5+Math.floor(i/4)*4,name,i));
 for(let z=-60;z<60;z+=5){const x=riverX(z);for(const side of [-1,1]){const r=hash(z,side);if(r>.3)rock(x+side*4.4,z+.6)}}
 }
 build();
-let player={x:-6,z:0,yaw:0,pitch:0,wood:0,stone:0,plank:0,grain:0,craftSkill:10,lastQuality:0,coins:12,day:1,season:0},keys={},panel='',messageUntil=0;const seasons=['Frühling','Sommer','Herbst','Winter'];let market=createMarket();
+const resources=interactables.filter(o=>o.type==='tree'||o.type==='rock').sort((a,b)=>Math.hypot(a.x+6,a.z)-Math.hypot(b.x+6,b.z));
+for(const r of resources)r.npcAccess=r.x<riverX(r.z)-4&&Math.hypot(r.x+6,r.z)<33;
+const resourceById=new Map(resources.map(o=>[o.id,o]));
+const cellKey=(x,z)=>Math.floor(x/4)+':'+Math.floor(z/4);
+const obstacleCells=new Map();
+for(const o of obstacles){const key=cellKey(o.x,o.z);if(!obstacleCells.has(key))obstacleCells.set(key,[]);obstacleCells.get(key).push(o);}
+
+let settlement=createSettlement(),started=false;
+let player={x:-6,z:0,yaw:0,pitch:0,wood:0,stone:0,plank:0,grain:0,craftSkill:10,lastQuality:0,coins:12,day:1.375,season:0},keys={},panel='',messageUntil=0;const seasons=['Frühling','Sommer','Herbst','Winter'];let market=createMarket();
 function note(s){$('message').textContent=s;messageUntil=performance.now()+4300}
-function near(){let result=null,best=3;for(const o of interactables){if(o.npc){o.x=o.npc.position.x;o.z=o.npc.position.z}const dx=o.x-player.x,dz=o.z-player.z,d=Math.hypot(dx,dz),angle=Math.atan2(-dx,-dz)-player.yaw,diff=Math.atan2(Math.sin(angle),Math.cos(angle));if(d<best&&Math.abs(diff)<.8){best=d;result=o}}return result}
-function interact(){const o=near();if(!o)return note('Hier gibt es gerade nichts zu benutzen.');if(o.type==='tree'){if(o.stock>0){o.stock--;collectWood(player,o.woodType||'oak');note((o.woodType==='pine'?'Kiefer':'Eiche')+' gesammelt.')}else note('Dieser Baum hat gerade kein nutzbares Holz.')}else if(o.type==='rock'){if(o.stock>0){o.stock--;player.stone++;note('Stein gesammelt.')}else note('Dieser Felsen ist erschöpft.')}else if(o.type==='market'){const good=player.plank>0?'plank':'wood',side=player.plank>0?'sell':'buy';const previousWood=player.wood;const result=trade(market,player,good,side);if(result.ok&&good==='wood')reconcileMarketWood(player,previousWood,side);if(result.ok&&good==='plank'&&side==='sell'){const legacy=player.plank+1-player.items.length;if(legacy<=0&&player.items.length){const sold=player.items.shift();const bonus=Math.max(0,itemSalePrice(sold)-result.unitPrice);player.coins+=bonus;result.total+=bonus;}}note(result.ok?(side==='sell'?'Brett verkauft: ':'Holz gekauft: ')+result.total+' Münzen. Marktpreise reagieren auf Vorräte.':'Handel nicht möglich: '+result.reason);}else if(o.type==='workshop')toggle('craft');else if(o.type==='villager')note(o.name+': „Eine Siedlung lebt von den Ideen ihrer Menschen.“');else if(o.type==='field')note('Die Felder verändern sich mit den Jahreszeiten.');else note('Ein ruhiger Ort in der Siedlung.')}
-function craft(material='oak',operation='saw'){normalizeWoodInventory(player);const available=player.woodTypes[material]||0;const temporary={wood:available,plank:player.plank};const result=craftFromInventory(temporary,material,operation,player.craftSkill||0);if(result.ok){consumeWood(player,material,available-temporary.wood);player.plank=temporary.plank;addCraftedItem(player,result.item);player.lastQuality=result.item.quality;player.craftSkill=Math.min(100,(player.craftSkill||0)+1);note(MATERIALS[material].name+': '+result.item.quality+'/100 Qualität · '+result.item.weightKg+' kg · Handwerk '+player.craftSkill);}else note('Nicht genug Holz für '+(operation==='saw'?'Sägen (2)':'Schnitzen (1)')+'.');refreshPanel()}
-function refreshPanel(){$('panel').innerHTML=panel==='inventory'?'<b>Reisebeutel</b><br>Holz: '+player.wood+' (Eiche '+player.woodTypes.oak+', Kiefer '+player.woodTypes.pine+')<br>Stein: '+player.stone+'<br>Bretter: '+player.plank+'<br>Gegenstände: '+player.items.length+' (mit Material/Qualität)<br>Getreide: '+player.grain+'<br>Münzen: '+player.coins:panel==='craft'?'<b>Werkbank</b><br>Handwerk: '+(player.craftSkill||0)+'/100<br>Letzte Qualität: '+(player.lastQuality||0)+'/100<br><button id="makeOak">Eiche sägen (2 Holz)</button><br><button id="makePine">Kiefer schnitzen (1 Holz)</button>':'';if($('makeOak'))$('makeOak').onclick=()=>craft('oak','saw');if($('makePine'))$('makePine').onclick=()=>craft('pine','carve')}
-function toggle(p){panel=panel===p?'':p;$('panel').classList.toggle('open',!!panel);refreshPanel()}
-function save(){localStorage.setItem('wow-three-v1',JSON.stringify({player,market}));note('Spielstand lokal gespeichert.')}
-try{const p=JSON.parse(localStorage.getItem('wow-three-v1'));if(p){Object.assign(player,p.player||p);if(p.market&&p.market.stock&&Number.isInteger(p.market.tick))market=p.market;if(!Number.isInteger(player.grain))player.grain=0;if(!Number.isInteger(player.craftSkill))player.craftSkill=10}}catch(e){}normalizeWoodInventory(player);normalizeItems(player);
-function blocked(x,z){return Math.abs(x)>62||Math.abs(z)>62||Math.abs(x-riverX(z))<3||obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+.3)}
-const clock=new THREE.Clock();let last=performance.now();
-function frame(){const dt=Math.min(.05,clock.getDelta());let f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);const len=Math.hypot(f,s)||1;f/=len;s/=len;const speed=(keys.ShiftLeft?7:4)*dt;const dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*speed,dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*s)*speed;if(!blocked(player.x+dx,player.z))player.x+=dx;if(!blocked(player.x,player.z+dz))player.z+=dz;if(keys.ArrowLeft)player.yaw+=dt*1.7;if(keys.ArrowRight)player.yaw-=dt*1.7;camera.position.set(player.x,1.75+Math.sin(performance.now()*.012)*(f||s?.025:0),player.z);camera.rotation.set(player.pitch,player.yaw,0);player.day+=dt/75;if(player.day>=29){player.day=1;advanceMarket(market,28);player.season=(player.season+1)%4;for(const o of interactables)if(o.type==='tree'||o.type==='rock')o.stock=Math.min(4,o.stock+2);note('Neue Jahreszeit: '+seasons[player.season]);}
-for(const v of villagers){v.phase+=dt*.35;v.group.position.x=v.homeX+Math.cos(v.phase)*1.3;v.group.position.z=v.homeZ+Math.sin(v.phase*.8)*1.2;v.group.rotation.y=-v.phase}
-const seasonColors=[0x9abed0,0x8dbcd4,0xc3aa8e,0xb5c4d2];scene.background.setHex(seasonColors[player.season]);scene.fog.color.setHex(seasonColors[player.season]);sun.intensity=player.season===3?1.7:2.5;
-const o=near();$('target').textContent=o?'[E] '+({tree:'Holz sammeln',rock:'Stein sammeln',market:'Handeln',workshop:'Werkstatt nutzen',villager:'Sprechen',field:'Feld ansehen'}[o.type]||'Untersuchen'):'Erkunde die Welt und finde deinen eigenen Weg';$('status').textContent=seasons[player.season]+' · Tag '+Math.floor(player.day)+' · '+player.coins+' Münzen · '+player.x.toFixed(0)+' / '+player.z.toFixed(0);if(performance.now()>messageUntil)$('message').textContent='Deine Geschichte beginnt mit deinen Entscheidungen.';renderer.render(scene,camera)}
+function near(){let result=null,best=Infinity;for(const o of interactables){
+ if(o.npc){o.x=o.npc.position.x;o.z=o.npc.position.z}
+ const dx=o.x-player.x,dz=o.z-player.z,d=Math.hypot(dx,dz),angle=Math.atan2(-dx,-dz)-player.yaw,diff=Math.atan2(Math.sin(angle),Math.cos(angle));
+ const reach=['market','workshop','field','house'].includes(o.type)?4:2.8;
+ const score=d+Math.abs(diff)*1.5;
+ if(d<reach&&Math.abs(diff)<.62&&score<best){best=score;result=o}
+ }return result}
+function interact(){
+ const o=near();if(!o)return note('Hier gibt es gerade nichts zu benutzen.');
+ if(o.type==='tree'||o.type==='rock'){
+  if(o.stock<=0)return note('Diese Ressource ist erschöpft.');
+  o.stock--;
+  if(o.type==='tree'){collectWood(player,o.woodType);note(MATERIALS[o.woodType].name+' gesammelt.')}
+  else{player.stone++;note('Stein gesammelt.')}
+ }else if(o.type==='market')toggle('market');
+ else if(o.type==='workshop')toggle('craft');
+ else if(o.type==='villager'){
+  const a=settlement.agents[o.agentId];note(a.name+' · '+ACTIVITIES[a.activity]+' · Hunger '+Math.round(a.hunger)+'/100 · Energie '+Math.round(a.energy)+'/100');
+ }else if(o.type==='field')note('Feld: '+market.stock.grain+' Getreide im Dorflager.');
+ else note('Gebäudezustand im Dorf: '+settlement.condition+'%.');
+ refreshPanel();
+}
+const goodNames={wood:'Holz (Kiefer beim Kauf)',stone:'Stein',plank:'Bretter',grain:'Getreide'};
+function nearStation(type){return interactables.some(o=>o.type===type&&Math.hypot(o.x-player.x,o.z-player.z)<4);}
+function transact(good,side){
+ if(!nearStation('market'))return note('Du musst am Markt stehen.');
+ const previousWood=player.wood;
+ const result=trade(market,player,good,side);
+ if(result.ok&&good==='wood')reconcileMarketWood(player,previousWood,side);
+ if(result.ok&&good==='plank'&&side==='sell'){
+  const legacy=player.plank+1-player.items.length;
+  if(legacy<=0&&player.items.length){
+   const sold=player.items.shift(),bonus=Math.max(0,itemSalePrice(sold)-result.unitPrice);
+   player.coins+=bonus;result.total+=bonus;
+  }
+ }
+ note(result.ok?goodNames[good]+' · '+(side==='buy'?'gekauft':'verkauft')+' für '+result.total+' Münzen.':'Nicht genug Vorräte, Waren oder Münzen.');
+ refreshPanel();
+}
+function craft(material='oak',operation='saw'){if(!nearStation('workshop'))return note('Du brauchst eine Werkstatt.');normalizeWoodInventory(player);const available=player.woodTypes[material]||0;const temporary={wood:available,plank:player.plank};const result=craftFromInventory(temporary,material,operation,player.craftSkill||0);if(result.ok){consumeWood(player,material,available-temporary.wood);player.plank=temporary.plank;addCraftedItem(player,result.item);player.lastQuality=result.item.quality;player.craftSkill=Math.min(100,(player.craftSkill||0)+1);note(MATERIALS[material].name+': '+result.item.quality+'/100 Qualität · '+result.item.weightKg+' kg · Handwerk '+player.craftSkill);}else note('Nicht genug Holz für '+(operation==='saw'?'Sägen (2)':'Schnitzen (1)')+'.');refreshPanel()}
+function refreshPanel(){
+ const root=$('panel');root.replaceChildren();if(!panel)return;
+ const add=(tag,value,parent=root)=>{const n=document.createElement(tag);n.textContent=value;parent.append(n);return n};
+ const button=(label,action,parent=root)=>{const n=add('button',label,parent);n.onclick=action;return n};
+ add('h3',{inventory:'Reisebeutel',craft:'Werkstatt',market:'Dorfmarkt',village:'Dorfgemeinschaft'}[panel]);
+ button('Schließen',()=>toggle(panel));
+ if(panel==='inventory'){
+  [['Eiche',player.woodTypes.oak],['Kiefer',player.woodTypes.pine],['Stein',player.stone],['Bretter',player.plank],['Getreide',player.grain],['Münzen',player.coins]].forEach(([name,n])=>add('div',name+': '+n));
+  for(const item of player.items.slice(-12).reverse())add('div',(MATERIALS[item.material]?.name||item.material)+' · Qualität '+item.quality+'/100');
+ }else if(panel==='craft'){
+  add('p','Handwerk '+player.craftSkill+'/100 · Letzte Qualität '+player.lastQuality+'/100');
+  if(!nearStation('workshop')){add('p','Geh zur Werkstatt im Dorf.');return;}
+  for(const [material,label] of [['oak','Eiche'],['pine','Kiefer']]){
+   button(label+' sägen (2) · '+player.woodTypes[material]+' vorhanden',()=>craft(material,'saw'));
+   button(label+' schnitzen (1)',()=>craft(material,'carve'));
+  }
+ }else if(panel==='market'){
+  add('div',player.coins+' Münzen');
+  for(const good of Object.keys(goodNames)){
+   const row=add('div','',root);row.className='marketRow';
+   add('b',goodNames[good]+' · Lager '+market.stock[good],row);
+   const buy=button('Kaufen '+quote(market,good,'buy'),()=>transact(good,'buy'),row);
+   buy.disabled=market.stock[good]<1||player.coins<quote(market,good,'buy');
+   const sell=button('Verkaufen '+(good==='plank'?'ab ':'')+quote(market,good,'sell'),()=>transact(good,'sell'),row);
+   sell.disabled=player[good]<1;
+  }
+ }else{
+  const sum=settlementSummary(settlement);
+  add('p',sum.population+' Bewohner · Gebäudezustand '+sum.condition+'%');
+  for(const a of settlement.agents)add('div',a.name+' · '+ACTIVITIES[a.activity]+' · Hunger '+Math.round(a.hunger)+' · Energie '+Math.round(a.energy));
+  add('h3','Andere Vorräte im Dorf');for(const good of Object.keys(goodNames))add('div',goodNames[good]+': '+market.stock[good]);
+ }
+}
+function toggle(p){
+ panel=panel===p?'':p;
+ $('panel').classList.toggle('open',!!panel);keys={};
+ if(panel&&document.pointerLockElement)document.exitPointerLock?.();
+ refreshPanel();
+}
+function save(){
+ try{
+  localStorage.setItem('wow-three-v1',JSON.stringify({player,market,settlement,resources:Object.fromEntries(resources.map(o=>[o.id,o.stock]))}));
+  note('Spielstand und Dorfsimulation gespeichert.');
+ }catch(e){note('Speichern war nicht möglich.');}
+}
+try{
+ const p=JSON.parse(localStorage.getItem('wow-three-v1'));
+ if(p){
+  Object.assign(player,p.player||p);
+  if(p.market?.stock&&Number.isInteger(p.market.tick))market=p.market;
+  if(p.settlement?.agents?.length===8&&Number.isInteger(p.settlement.hour))settlement=p.settlement;
+  if(p.resources)for(const o of resources)if(Number.isInteger(p.resources[o.id])&&p.resources[o.id]>=0)o.stock=Math.min(o.type==='tree'?3:4,p.resources[o.id]);
+ }
+}catch(e){}
+normalizeWoodInventory(player);normalizeItems(player);
+
+function blocked(x,z){
+ if(Math.abs(x)>62||Math.abs(z)>62||Math.abs(x-riverX(z))<3)return true;
+ const cx=Math.floor(x/4),cz=Math.floor(z/4);
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+  const nearby=obstacleCells.get((cx+a)+':'+(cz+b));
+  if(nearby?.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+.3))return true;
+ }return false;
+}
+// Scheduling, visual travel and simulation have separate rates.
+function destination(a,v){
+ if(a.target&&resourceById.has(a.target)){
+  const r=resourceById.get(a.target);return {x:r.x,z:r.z};
+ }
+ if(['sleep','rest'].includes(a.activity))return {x:v.homeX,z:v.homeZ};
+ if(a.activity==='farm')return {x:-16+(a.id%3),z:12};
+ if(a.activity==='craft')return {x:1,z:2};
+ if(a.activity==='repair')return {x:-12,z:-7};
+ if(a.activity==='eat'||a.activity==='hungry')return {x:-7+(a.id%3)-1,z:4};
+ return {x:-6+(a.id%4)-1.5,z:-3+Math.floor(a.id/4)};
+}
+function availableTarget(p){
+ for(let ring=0;ring<5;ring++)for(let dx=-ring;dx<=ring;dx++)for(let dz=-ring;dz<=ring;dz++){
+  if(Math.max(Math.abs(dx),Math.abs(dz))!==ring)continue;
+  const x=Math.round(p.x)+dx,z=Math.round(p.z)+dz;if(!blocked(x,z))return {x,z};
+ }
+ return null;
+}
+function updateVillagers(dt){
+ for(const v of villagers){
+  const a=settlement.agents[v.id],target=destination(a,v),key=target.x+':'+target.z;
+  if(key!==v.destination){
+   v.destination=key;const end=availableTarget(target);
+   v.path=end?findPath(v.group.position,end,blocked):[];
+  }
+  const wp=v.path[0];
+  if(wp){
+   const dx=wp.x-v.group.position.x,dz=wp.z-v.group.position.z,d=Math.hypot(dx,dz);
+   if(d<.08){v.path.shift();}
+   else{
+    const distance=Math.min(d,dt*2.7),nx=v.group.position.x+dx/d*distance,nz=v.group.position.z+dz/d*distance;
+    // The grid path prevents wall crossings; check continuous motion as well.
+    if(!blocked(nx,nz)){v.group.position.x=nx;v.group.position.z=nz;v.group.rotation.y=Math.atan2(dx,dz);v.phase+=dt*7;}
+    else{v.path=[];v.destination='';}
+   }
+  }
+  for(const l of v.limbs){const swing=wp?Math.sin(v.phase)*.55:0;l.leg.rotation.x=swing*l.sign;l.arm.rotation.x=-swing*l.sign;}
+ }
+}
+const clock=new THREE.Clock(),daySeconds=150;
+const seasonalGrass=[0x688d4c,0x759d4b,0x9a8b48,0xb6b8aa],seasonalLeaves=[0x527f43,0x487d37,0xbb8443,0x8c795d];
+const daySky=new THREE.Color(0x9abed0),nightSky=new THREE.Color(0x15243c);
+let lastHour=Math.floor((player.day%1)*24);
+function frame(){
+ const dt=Math.min(.1,clock.getDelta());
+ let f=started&&!panel?Number(!!keys.KeyW)-Number(!!keys.KeyS):0,s=started&&!panel?Number(!!keys.KeyD)-Number(!!keys.KeyA):0;
+ const len=Math.hypot(f,s)||1;f/=len;s/=len;
+ const speed=(keys.ShiftLeft?7:4)*dt,dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*speed,dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*s)*speed;
+ if(!blocked(player.x+dx,player.z))player.x+=dx;if(!blocked(player.x,player.z+dz))player.z+=dz;
+ if(started&&!panel){if(keys.ArrowLeft)player.yaw+=dt*1.7;if(keys.ArrowRight)player.yaw-=dt*1.7;}
+ camera.position.set(player.x,1.75+Math.sin(performance.now()*.012)*((f||s)? .025:0),player.z);camera.rotation.set(player.pitch,player.yaw,0);
+ if(started){
+  player.day+=dt/daySeconds;
+  if(player.day>=29){player.day-=28;player.season=(player.season+1)%4;note('Neue Jahreszeit: '+seasons[player.season]);}
+  const hour=Math.floor((player.day%1)*24);
+  if(hour!==lastHour){
+   stepSettlement(settlement,market,resources,player.season,hour);
+   lastHour=hour;if(panel==='village'||panel==='market')refreshPanel();
+  }
+  updateVillagers(dt);
+ }
+ const hour=(player.day%1)*24,daylight=THREE.MathUtils.clamp(Math.sin((hour-6)/12*Math.PI)*1.4+.12,.07,1);
+ scene.background.copy(nightSky).lerp(daySky,daylight);scene.fog.color.copy(scene.background);
+ sun.position.set(Math.cos((hour-6)/24*Math.PI*2)*55,Math.sin((hour-6)/24*Math.PI*2)*55,-25);
+ sun.intensity=daylight*2.5;ambient.intensity=.45+daylight*1.35;
+ mats.grass.color.setHex(seasonalGrass[player.season]);mats.leaf2.color.setHex(seasonalLeaves[player.season]);
+ const o=near();
+ $('target').textContent=o?'[E] '+(o.type==='tree'?MATERIALS[o.woodType].name+' sammeln ('+o.stock+')':{rock:'Stein sammeln',market:'Markt öffnen',workshop:'Werkstatt nutzen',villager:o.name+' sprechen',field:'Feld ansehen'}[o.type]||'Untersuchen'):'Erkunde die Welt und finde deinen eigenen Weg';
+ $('status').textContent=seasons[player.season]+' · Tag '+Math.floor(player.day)+' · '+String(Math.floor(hour)).padStart(2,'0')+':'+String(Math.floor(hour%1*60)).padStart(2,'0')+' · '+player.coins+' Münzen';
+ if(performance.now()>messageUntil)$('message').textContent='Deine Geschichte beginnt mit deinen Entscheidungen.';
+ renderer.render(scene,camera);
+}
 renderer.setAnimationLoop(frame);
-window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='KeyE')interact();if(e.code==='KeyC')toggle('craft');if(e.code==='KeyI')toggle('inventory')});window.addEventListener('keyup',e=>keys[e.code]=false);document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*.0025;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch-e.movementY*.0025))}});
-$('enter').onclick=()=>{renderer.domElement.requestPointerLock();$('start').style.display='none'};renderer.domElement.onclick=()=>renderer.domElement.requestPointerLock();$('inventory').onclick=()=>toggle('inventory');$('craft').onclick=()=>toggle('craft');$('save').onclick=save;$('reset').onclick=()=>{if(confirm('Neuen Spielstand beginnen?')){localStorage.removeItem('wow-three-v1');location.reload()}};window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat||!started)return;if(e.code==='Escape'&&panel){toggle(panel);return}if(e.code==='KeyV')toggle('village');if(e.code==='KeyE'&&!panel)interact();if(e.code==='KeyC')toggle('craft');if(e.code==='KeyI')toggle('inventory')});window.addEventListener('keyup',e=>keys[e.code]=false);document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*.0025;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch-e.movementY*.0025))}});
+$('enter').onclick=()=>{started=true;renderer.domElement.requestPointerLock?.();$('start').style.display='none'};renderer.domElement.onclick=()=>{if(started&&!panel)renderer.domElement.requestPointerLock?.()};$('village').onclick=()=>toggle('village');window.addEventListener('blur',()=>{keys={}});document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)keys={}});$('inventory').onclick=()=>toggle('inventory');$('craft').onclick=()=>toggle('craft');$('save').onclick=save;$('reset').onclick=()=>{if(confirm('Neuen Spielstand beginnen?')){localStorage.removeItem('wow-three-v1');location.reload()}};window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
