@@ -23,3 +23,26 @@ jobs:
         run: |
           curl -fsSL --retry 2 https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js -o "${RUNNER_TEMP}/three-check.mjs"
           node scripts/smoke-client.mjs "${RUNNER_TEMP}/three-check.mjs"
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium test runner
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Run real browser playtest
+        run: |
+          curl -fsSL --retry 2 https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js -o "${RUNNER_TEMP}/three-check.mjs"
+          node scripts/playtest.mjs playtest-output "${RUNNER_TEMP}/three-check.mjs"
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-playtest
+          path: playtest-output/
+          if-no-files-found: warn
