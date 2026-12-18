@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>World of Wanderers · Three.js</title>
 <style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#101b1b;color:#f4e7c7;font:15px Georgia,serif}canvas{display:block}#hud{position:absolute;top:15px;left:15px;background:#10211edc;border:1px solid #a48b56;padding:13px 17px;line-height:1.55;pointer-events:none;max-width:370px}#hud b{font-size:21px;color:#ebcb88}#hud small{color:#d1c5a6}#buttons{position:absolute;top:15px;right:15px;display:flex;gap:6px;flex-wrap:wrap;justify-content:end;max-width:500px}button{background:#344f3c;color:#f9edcb;border:1px solid #a18c61;padding:9px 12px;cursor:pointer;font:14px Georgia}button:hover{background:#526e50}#panel{display:none;position:absolute;right:15px;top:66px;background:#10211ef0;border:1px solid #a18c61;padding:17px;min-width:220px;line-height:1.9}#panel.open{display:block;max-height:75vh;overflow:auto;max-width:min(360px,90vw)}#panel h3{margin:8px 0;color:#ebcb88}#panel button{margin:3px 4px 3px 0}#panel button:disabled{opacity:.42;cursor:default}.marketRow{padding-top:8px;border-top:1px solid #756b4b}.marketRow b{display:block}#cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:26px sans-serif;text-shadow:0 1px 3px black;pointer-events:none}#message{position:absolute;bottom:104px;left:50%;transform:translateX(-50%);background:#10211eea;border:1px solid #b9a16c;padding:11px 20px;text-align:center;max-width:85vw;min-width:260px;pointer-events:none}#help{position:absolute;bottom:15px;left:15px;background:#10211edc;border:1px solid #7d7655;padding:11px 15px;line-height:1.5;max-width:650px}#start{position:absolute;inset:0;display:grid;place-items:center;background:#091710aa;z-index:5}#start>div{background:#152820f5;border:1px solid #bca371;padding:35px;text-align:center;max-width:500px}#start h1{font-size:36px;color:#efce8c;margin:0 0 15px}#start p{line-height:1.7}#start button{font-size:19px;padding:12px 28px}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#101b1b;color:#f4e7c7;font:15px Georgia,serif}canvas{display:block}#hud{position:absolute;top:15px;left:15px;background:#10211edc;border:1px solid #a48b56;padding:13px 17px;line-height:1.55;pointer-events:none;max-width:370px}#hud b{font-size:21px;color:#ebcb88}#hud small{color:#d1c5a6}#buttons{position:absolute;top:15px;right:15px;display:flex;gap:6px;flex-wrap:wrap;justify-content:end;max-width:min(680px,calc(100vw - 325px))}button{background:#344f3c;color:#f9edcb;border:1px solid #a18c61;padding:9px 12px;cursor:pointer;font:14px Georgia}button:hover{background:#526e50}#panel{display:none;position:absolute;right:15px;top:66px;background:#10211ef0;border:1px solid #a18c61;padding:17px;min-width:220px;line-height:1.9}#panel.open{display:block;max-height:75vh;overflow:auto;max-width:min(360px,90vw)}#panel h3{margin:8px 0;color:#ebcb88}#panel button{margin:3px 4px 3px 0}#panel button:disabled{opacity:.42;cursor:default}.marketRow{padding-top:8px;border-top:1px solid #756b4b}.marketRow b{display:block}#cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:26px sans-serif;text-shadow:0 1px 3px black;pointer-events:none}#message{position:absolute;bottom:104px;left:50%;transform:translateX(-50%);background:#10211eea;border:1px solid #b9a16c;padding:11px 20px;text-align:center;max-width:85vw;min-width:260px;pointer-events:none}#help{position:absolute;bottom:15px;left:15px;background:#10211edc;border:1px solid #7d7655;padding:11px 15px;line-height:1.5;max-width:650px}#start{position:absolute;inset:0;display:grid;place-items:center;background:#091710aa;z-index:5}#start>div{background:#152820f5;border:1px solid #bca371;padding:35px;text-align:center;max-width:500px}#start h1{font-size:36px;color:#efce8c;margin:0 0 15px}#start p{line-height:1.7}#start button{font-size:19px;padding:12px 28px}
 </style></head><body>
-<div id="hud"><b>WORLD OF WANDERERS</b><div id="status"></div><small id="target"></small></div><div id="buttons"><button id="inventory">Beutel [I]</button><button id="craft">Herstellen [C]</button><button id="village">Dorf [V]</button><button id="save">Speichern</button><button id="reset">Neustart</button></div><div id="panel"></div><div id="cross">+</div><div id="message">Willkommen in der Welt der Wanderer.</div><div id="help">WASD: Bewegung · Maus: Blick · Shift: Rennen · E: Interaktion · C: Werkstatt · I: Inventar · V: Dorf · Esc: Menü schließen / Maus freigeben<br>Sammle Eiche oder Kiefer, arbeite in der Werkstatt und handle am Dorfmarkt.</div>
+<div id="hud"><b>WORLD OF WANDERERS</b><div id="status"></div><small id="target"></small></div><div id="buttons"><button id="inventory">Beutel [I]</button><button id="craft">Herstellen [C]</button><button id="village">Dorf [V]</button><button id="herd">Tiere [B]</button><button id="save">Speichern</button><button id="reset">Neustart</button></div><div id="panel"></div><div id="cross">+</div><div id="message">Willkommen in der Welt der Wanderer.</div><div id="help">WASD: Bewegung · Maus: Blick · Shift: Rennen · E: Interaktion · C: Werkstatt · I: Inventar · V: Dorf · B: Tiere · Esc: Menü schließen / Maus freigeben<br>Handle am Markt, fertige Produkte und entdecke die Wildtiere am Dorfrand.</div>
 <div id="start"><div><h1>World of Wanderers</h1><p>Eine lebendige mittelalterliche Welt beginnt mit deinen ersten Schritten. Entdecke Wälder, Flüsse, Werkstätten und Menschen.</p><button id="enter">Welt betreten</button><p><small>Three.js · echte 3D-Geometrie · lokale Spielstände</small></p></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
 <script type="module">
@@ -14,24 +14,25 @@ import {normalizeWoodInventory,collectWood,consumeWood,reconcileMarketWood} from
 import {normalizeItems,addCraftedItem,itemSalePrice} from './items.mjs';
 import {ACTIVITIES,createSettlement,stepSettlement,settlementSummary} from './settlement.mjs';
 import {findPath} from './navigation.mjs';
+import {SPECIES,createWildlife,feedAnimal,breedAnimals,compatibleMates,stepWildlife,ageScale,animalLabel} from './wildlife.mjs';
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9abed0);scene.fog=new THREE.FogExp2(0x9abed0,.012);
 const camera=new THREE.PerspectiveCamera(73,innerWidth/innerHeight,.08,180);camera.rotation.order='YXZ';
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;document.body.prepend(renderer.domElement);
-const ambient=new THREE.HemisphereLight(0xcde5ff,0x54613d,2.1);scene.add(ambient);const sun=new THREE.DirectionalLight(0xffdb9c,2.5);sun.position.set(-35,60,-28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-85;sun.shadow.camera.right=85;sun.shadow.camera.top=85;sun.shadow.camera.bottom=-85;sun.shadow.normalBias=.025;scene.add(sun);
+const ambient=new THREE.HemisphereLight(0xcde5ff,0x54613d,2.1);scene.add(ambient);const sun=new THREE.DirectionalLight(0xffdb9c,2.5);sun.position.set(-35,60,-28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-85;sun.shadow.camera.right=85;sun.shadow.camera.top=85;sun.shadow.camera.bottom=-85;sun.shadow.normalBias=.045;sun.shadow.bias=-.00015;scene.add(sun);
 const mats={grass:new THREE.MeshStandardMaterial({color:0x688d4c,roughness:1}),grass2:new THREE.MeshStandardMaterial({color:0x769a56,roughness:1}),path:new THREE.MeshStandardMaterial({color:0xa68b60,roughness:1}),wood:new THREE.MeshStandardMaterial({color:0x795335,roughness:1}),wood2:new THREE.MeshStandardMaterial({color:0x9e7447,roughness:1}),leaf:new THREE.MeshStandardMaterial({color:0x3c703a,roughness:1,flatShading:true}),leaf2:new THREE.MeshStandardMaterial({color:0x527f43,roughness:1,flatShading:true}),stone:new THREE.MeshStandardMaterial({color:0x85867c,roughness:1,flatShading:true}),wall:new THREE.MeshStandardMaterial({color:0xc2aa81,roughness:1}),roof:new THREE.MeshStandardMaterial({color:0x74483b,roughness:1}),water:new THREE.MeshStandardMaterial({color:0x3d889c,roughness:.27,metalness:.1,transparent:true,opacity:.85}),field:new THREE.MeshStandardMaterial({color:0xb39d52}),skin:new THREE.MeshStandardMaterial({color:0xd9a778}),cloth:new THREE.MeshStandardMaterial({color:0x54718c}),market:new THREE.MeshStandardMaterial({color:0xb68146}),dark:new THREE.MeshStandardMaterial({color:0x342c28})};
-function mesh(geo,mat,parent=scene){const m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function mesh(geo,mat,parent=scene){const m=new THREE.Mesh(geo,mat);m.castShadow=mat!==mats.path&&mat!==mats.grass2&&mat!==mats.water;m.receiveShadow=true;parent.add(m);return m}
 function box(w,h,d,mat,x,y,z,parent=scene){const m=mesh(new THREE.BoxGeometry(w,h,d),mat,parent);m.position.set(x,y,z);return m}
 function cylinder(rt,rb,h,mat,x,y,z,parent=scene,n=8){const m=mesh(new THREE.CylinderGeometry(rt,rb,h,n),mat,parent);m.position.set(x,y,z);return m}
 let seed=93847;function hash(x,z){const v=Math.sin(x*127.1+z*311.7+seed*.01)*43758.5453;return v-Math.floor(v)}
-const world=128,obstacles=[],interactables=[],villagers=[];const riverX=z=>19+3*Math.sin(z*.09);
+const world=128,obstacles=[],interactables=[],villagers=[],animalMeshes=new Map();const riverX=z=>19+3*Math.sin(z*.09);
 function groundTexture(){
  const size=32,data=new Uint8Array(size*size*4);
  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
   const v=205+Math.floor(hash(i+123,j+51)*50),k=(j*size+i)*4;
   data[k]=v;data[k+1]=v;data[k+2]=Math.max(0,v-7);data[k+3]=255;
  }
- const t=new THREE.DataTexture(data,size,size);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(32,32);
+ const t=new THREE.DataTexture(data,size,size);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(60,60);
  t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapNearestFilter;t.generateMipmaps=true;t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t;
 }
 mats.grass.map=groundTexture();
@@ -52,12 +53,68 @@ function tree(x,z,forcedType){
  addInteract('tree',x,z,{stock:3,group:g,woodType});obstacles.push({x,z,r:.22});
 }
 function rock(x,z){const m=mesh(new THREE.DodecahedronGeometry(.65,0),mats.stone);m.position.set(x,.44,z);m.scale.set(1,.7,.9);addInteract('rock',x,z,{stock:4,group:m});obstacles.push({x,z,r:.5})}
-function house(x,z,type='house'){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(4,3.2,3.8,mats.wall,0,1.6,0,g);const roof=mesh(new THREE.ConeGeometry(3.55,2.2,4),mats.roof,g);roof.position.y=4.15;roof.rotation.y=Math.PI/4;box(.85,1.65,.12,mats.dark,0,.83,1.96,g);for(const xx of [-1.25,1.25])box(.7,.65,.13,mats.wood2,xx,2.1,1.96,g);if(type==='workshop'){box(1.6,.9,1.2,mats.wood2,2.6,.45,0,g);cylinder(.3,.3,.85,mats.stone,2.6,1.3,0,g)}if(type==='market'){box(2.4,.95,1.4,mats.wood2,-2.5,.75,1,g);const awning=box(3.1,.14,2,mats.market,-2.5,2,1,g);awning.rotation.z=.12}addInteract(type,x,z);obstacles.push({x,z,r:2.1})}
+const beam=new THREE.MeshStandardMaterial({color:0x49372b,roughness:1}),glass=new THREE.MeshStandardMaterial({color:0x524a37,roughness:.6}),roofTile=new THREE.MeshStandardMaterial({color:0x855640,roughness:1});
+function house(x,z,type='house'){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(4.1,.38,3.9,mats.stone,0,.19,0,g);
+ box(4,2.85,3.8,mats.wall,0,1.8,0,g);
+ const roofHeight=1.75,half=2.3,depth=4.5;
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute([
+  -half,3.15,-1.9, half,3.15,-1.9, 0,3.15+roofHeight,-1.9,
+  -half,3.15,1.9, 0,3.15+roofHeight,1.9, half,3.15,1.9
+ ],3));geo.computeVertexNormals();
+ const gable=mesh(geo,mats.wall,g);gable.material.side=THREE.DoubleSide;
+ const slope=Math.hypot(half,roofHeight),angle=Math.atan2(roofHeight,half);
+ for(const sign of [-1,1]){
+  const roof=box(slope+.16,.17,depth,roofTile,sign*half/2,3.15+roofHeight/2,0,g);roof.rotation.z=-sign*angle;
+  // Batten seams emphasize the original hand-built tiled roof without individual tiles.
+  for(let i=0;i<5;i++){
+   const t=(i+.5)/5,batten=box(.035,.035,depth+.025,mats.roof,sign*half*t,3.15+roofHeight*(1-t)+.11,0,g);
+   batten.rotation.z=-sign*angle;
+  }
+ }
+ box(.18,.18,depth+.1,beam,0,3.15+roofHeight+.1,0,g);
+ for(const face of [-1,1]){
+  const zz=face*1.93;
+  for(const xx of [-1.94,0,1.94])box(.13,2.9,.13,beam,xx,1.8,zz,g);
+  for(const yy of [.4,1.42,3.15])box(4.05,.13,.14,beam,0,yy,zz,g);
+  for(const sign of [-1,1]){
+   const brace=box(.11,1.8,.12,beam,sign*1.03,2.43,zz,g);brace.rotation.z=sign*.86;
+   const wx=sign*1.21;box(.8,.83,.14,beam,wx,1.91,zz+face*.035,g);
+   box(.58,.61,.16,glass,wx,1.91,zz+face*.1,g);
+   box(.06,.63,.18,beam,wx,1.91,zz+face*.11,g);box(.6,.06,.18,beam,wx,1.91,zz+face*.11,g);
+   for(const ss of [-1,1])box(.24,.78,.13,mats.wood2,wx+ss*.55,1.91,zz,g);
+  }
+  box(.9,1.65,.18,beam,0,1.15,zz+face*.08,g);
+  box(.69,1.45,.2,mats.wood2,0,1.1,zz+face*.16,g);
+  box(.06,.06,.09,mats.market,.22,1.08,zz+face*.29,g);
+ }
+ for(const sign of [-1,1]){
+  for(const zz of [-1.86,0,1.86])box(.14,2.88,.14,beam,sign*2.03,1.8,zz,g);
+  for(const yy of [.43,1.42,3.15])box(.15,.13,3.85,beam,sign*2.03,yy,0,g);
+ }
+ box(.52,1.25,.58,mats.stone,.94,4.27,-1.15,g);box(.63,.13,.69,mats.stone,.94,4.9,-1.15,g);
+ if(type==='workshop'){
+  box(1.6,.9,1.2,mats.wood2,2.6,.45,0,g);cylinder(.3,.3,.85,mats.stone,2.6,1.3,0,g);
+  box(.9,.13,.17,beam,2.6,1.79,0,g);
+ }
+ if(type==='market'){
+  box(2.4,.95,1.4,mats.wood2,-2.5,.75,1,g);
+  for(const a of [-1.3,1.3])for(const b of [-.9,.9])box(.1,2.15,.1,beam,-2.5+a,1.1,1+b,g);
+  box(3.1,.14,2,mats.market,-2.5,2.2,1,g);
+  for(let i=0;i<5;i++)box(.25,.05,2.02,mats.wall,-3.7+i*.62,2.28,1,g);
+ }
+ addInteract(type,x,z);obstacles.push({x,z,r:2.1});
+}
 function field(x,z){box(7,.12,5,mats.field,x,.07,z);for(let a=-2;a<=2;a++)for(let b=-3;b<=3;b++){const c=mesh(new THREE.ConeGeometry(.15,.55,4),mats.leaf2);c.position.set(x+b*.85,.35,z+a*.85)}addInteract('field',x,z)}
 function npc(x,z,name,i){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  cylinder(.31,.43,1.05,i%2?mats.cloth:mats.market,0,1.14,0,g,9);
  const head=mesh(new THREE.SphereGeometry(.27,10,8),mats.skin,g);head.position.y=1.84;
+ for(const a of [-1,1]){box(.052,.045,.04,mats.dark,a*.09,1.88,.245,g);box(.11,.12,.12,mats.skin,a*.245,1.82,0,g);}
+ box(.07,.08,.08,mats.skin,0,1.81,.26,g);box(.09,.025,.035,mats.dark,0,1.75,.247,g);
+ cylinder(.32,.33,.13,beam,0,.92,0,g,9);box(.1,.095,.034,mats.market,0,.92,.35,g);
  const hair=mesh(new THREE.SphereGeometry(.28,10,8),mats.wood,g);hair.scale.y=.57;hair.position.y=1.97;
  const limbs=[];
  for(const sign of [-1,1]){
@@ -70,9 +127,9 @@ function npc(x,z,name,i){
  addInteract('villager',x,z,{name,npc:g,agentId:i});
 }
 function build(){for(let z=-62;z<62;z+=2)for(let x=-62;x<62;x+=2){const r=hash(x,z),nearVillage=Math.hypot(x+6,z+3)<19,river=Math.abs(x-riverX(z))<3.2;if(river){box(2,.035,2,mats.water,x,.04,z);continue}if(!nearVillage&&r>.82&&r<.93)tree(x+.4,z+.4);else if(!nearVillage&&r>.71&&r<.74)rock(x+.4,z+.4);else if(r>.40&&r<.48){const t=box(.6,.015,.6,mats.grass2,x,.02,z);t.rotation.y=r*6}}
-for(let z=-20;z<15;z+=2)box(3,.035,2,mats.path,-6,.04,z);for(let x=-17;x<8;x+=2)box(2,.035,3,mats.path,x,.05,-3);
+for(let z=-20;z<15;z+=2)if(z<=-6||z>=0)box(3,.025,2,mats.path,-6,.024,z);for(let x=-17;x<8;x+=2)box(2,.025,3,mats.path,x,.024,-3);box(3,.025,.5,mats.path,-6,.024,-1.25);box(3,.025,.5,mats.path,-6,.024,-4.75);
 house(-12,-11);house(1,-12);house(-15,3);house(1,6,'workshop');house(-7,8,'market');field(-16,12);tree(-2,-18,'pine');tree(-10,-19,'oak');tree(6,-16,'pine');tree(9,-12,'oak');rock(9,1);rock(11,3);cylinder(1.05,1.05,1.1,mats.stone,-5,.55,-9);addInteract('well',-5,-9);obstacles.push({x:-5,z:-9,r:1});
-['Ada','Borin','Mira','Edwin','Sella','Tomas','Iris','Hugo'].forEach((name,i)=>npc(-5+(i%4)*2,-5+Math.floor(i/4)*4,name,i));
+['Ada','Borin','Mira','Edwin','Sella','Tomas','Iris','Hugo'].forEach((name,i)=>npc(-11+(i%4)*2,-6+Math.floor(i/4)*2,name,i));
 for(let z=-60;z<60;z+=5){const x=riverX(z);for(const side of [-1,1]){const r=hash(z,side);if(r>.3)rock(x+side*4.4,z+.6)}}
 }
 build();
@@ -83,11 +140,11 @@ const cellKey=(x,z)=>Math.floor(x/4)+':'+Math.floor(z/4);
 const obstacleCells=new Map();
 for(const o of obstacles){const key=cellKey(o.x,o.z);if(!obstacleCells.has(key))obstacleCells.set(key,[]);obstacleCells.get(key).push(o);}
 
-let settlement=createSettlement(),started=false;
-let player={x:-6,z:0,yaw:0,pitch:0,wood:0,stone:0,plank:0,grain:0,craftSkill:10,lastQuality:0,coins:12,day:1.375,season:0},keys={},panel='',messageUntil=0;const seasons=['Frühling','Sommer','Herbst','Winter'];let market=createMarket();
+let settlement=createSettlement(),wildlife=createWildlife(),started=false,selectedAnimal=null;
+let player={x:-6,z:3,yaw:0,pitch:0,wood:0,stone:0,plank:0,grain:0,craftSkill:10,lastQuality:0,coins:12,day:1.375,season:0},keys={},panel='',messageUntil=0;const seasons=['Frühling','Sommer','Herbst','Winter'];let market=createMarket();
 function note(s){$('message').textContent=s;messageUntil=performance.now()+4300}
 function near(){let result=null,best=Infinity;for(const o of interactables){
- if(o.npc){o.x=o.npc.position.x;o.z=o.npc.position.z}
+ if(o.npc||o.animal){const g=o.npc||o.animal;o.x=g.position.x;o.z=g.position.z}
  const dx=o.x-player.x,dz=o.z-player.z,d=Math.hypot(dx,dz),angle=Math.atan2(-dx,-dz)-player.yaw,diff=Math.atan2(Math.sin(angle),Math.cos(angle));
  const reach=['market','workshop','field','house'].includes(o.type)?4:2.8;
  const score=d+Math.abs(diff)*1.5;
@@ -102,6 +159,7 @@ function interact(){
   else{player.stone++;note('Stein gesammelt.')}
  }else if(o.type==='market')toggle('market');
  else if(o.type==='workshop')toggle('craft');
+ else if(o.type==='animal'){selectedAnimal=o.animalId;toggle('animal');}
  else if(o.type==='villager'){
   const a=settlement.agents[o.agentId];note(a.name+' · '+ACTIVITIES[a.activity]+' · Hunger '+Math.round(a.hunger)+'/100 · Energie '+Math.round(a.energy)+'/100');
  }else if(o.type==='field')note('Feld: '+market.stock.grain+' Getreide im Dorflager.');
@@ -130,7 +188,7 @@ function refreshPanel(){
  const root=$('panel');root.replaceChildren();if(!panel)return;
  const add=(tag,value,parent=root)=>{const n=document.createElement(tag);n.textContent=value;parent.append(n);return n};
  const button=(label,action,parent=root)=>{const n=add('button',label,parent);n.onclick=action;return n};
- add('h3',{inventory:'Reisebeutel',craft:'Werkstatt',market:'Dorfmarkt',village:'Dorfgemeinschaft'}[panel]);
+ add('h3',{inventory:'Reisebeutel',craft:'Werkstatt',market:'Dorfmarkt',village:'Dorfgemeinschaft',herd:'Tierwelt',animal:'Tier beobachten'}[panel]);
  button('Schließen',()=>toggle(panel));
  if(panel==='inventory'){
   [['Eiche',player.woodTypes.oak],['Kiefer',player.woodTypes.pine],['Stein',player.stone],['Bretter',player.plank],['Getreide',player.grain],['Münzen',player.coins]].forEach(([name,n])=>add('div',name+': '+n));
@@ -152,13 +210,30 @@ function refreshPanel(){
    const sell=button('Verkaufen '+(good==='plank'?'ab ':'')+quote(market,good,'sell'),()=>transact(good,'sell'),row);
    sell.disabled=player[good]<1;
   }
+ }else if(panel==='herd'){
+  add('p',wildlife.animals.length+' Tiere · '+wildlife.animals.filter(a=>a.owner).length+' gezähmt · '+wildlife.births+' Geburten');
+  add('div','Füttere Tiere mit Getreide, um Vertrauen aufzubauen. Wähle gezähmte Tiere gezielt für die Zucht aus.');
+  for(const a of wildlife.animals.filter(a=>a.owner)){add('div',animalLabel(a)+' · Größe '+a.traits.size+'% · Robustheit '+a.traits.hardiness+'/100'+(a.pregnancy?' · trächtig':''));}
+ }else if(panel==='animal'){
+  const a=wildlife.animals.find(a=>a.id===selectedAnimal);
+  if(!a){add('p','Tier nicht mehr verfügbar.');return;}
+  add('h3',animalLabel(a));
+  add('div',(a.owner?'Gezähmt':'Wild')+' · '+(a.age<SPECIES[a.species].adultHours?'Jungtier':'Erwachsen'));
+  add('div','Vertrauen '+a.trust+'/100 · Hunger '+Math.round(a.hunger)+'/100');
+  add('div','Größe '+a.traits.size+'% · Robustheit '+a.traits.hardiness+'/100');
+  if(a.pregnancy)add('div','Trächtig · Geburt in '+Math.max(0,a.pregnancy.due-wildlife.hour)+' Spielstunden');
+  const feed=button('Getreide füttern (1)',()=>feedSelectedAnimal(a.id));
+  feed.disabled=player.grain<1||a.lastFed===wildlife.hour||Math.hypot(a.x-player.x,a.z-player.z)>3;
+  for(const b of compatibleMates(wildlife,a.id))button('Verpaaren mit '+animalLabel(b),()=>breedSelectedAnimals(a.id,b.id));
  }else{
   const sum=settlementSummary(settlement);
   add('p',sum.population+' Bewohner · Gebäudezustand '+sum.condition+'%');
   for(const a of settlement.agents)add('div',a.name+' · '+ACTIVITIES[a.activity]+' · Hunger '+Math.round(a.hunger)+' · Energie '+Math.round(a.energy));
-  add('h3','Andere Vorräte im Dorf');for(const good of Object.keys(goodNames))add('div',goodNames[good]+': '+market.stock[good]);
+  add('h3','Vorräte im Dorf');for(const good of Object.keys(goodNames))add('div',goodNames[good]+': '+market.stock[good]);
  }
 }
+function feedSelectedAnimal(id){const r=feedAnimal(wildlife,id,player);note(r.ok?(r.domesticated?'Das Tier vertraut dir und ist gezähmt.':'Das Tier fasst Vertrauen.'):'Füttern gerade nicht möglich.');refreshPanel();}
+function breedSelectedAnimals(id,mate){const r=breedAnimals(wildlife,id,mate,player);note(r.ok?'Die Verpaarung war erfolgreich.':'Verpaarung gerade nicht möglich.');refreshPanel();}
 function toggle(p){
  panel=panel===p?'':p;
  $('panel').classList.toggle('open',!!panel);keys={};
@@ -167,7 +242,7 @@ function toggle(p){
 }
 function save(){
  try{
-  localStorage.setItem('wow-three-v1',JSON.stringify({player,market,settlement,resources:Object.fromEntries(resources.map(o=>[o.id,o.stock]))}));
+  localStorage.setItem('wow-three-v1',JSON.stringify({player,market,settlement,wildlife,resources:Object.fromEntries(resources.map(o=>[o.id,o.stock]))}));
   note('Spielstand und Dorfsimulation gespeichert.');
  }catch(e){note('Speichern war nicht möglich.');}
 }
@@ -177,10 +252,12 @@ try{
   Object.assign(player,p.player||p);
   if(p.market?.stock&&Number.isInteger(p.market.tick))market=p.market;
   if(p.settlement?.agents?.length===8&&Number.isInteger(p.settlement.hour))settlement=p.settlement;
+  if(p.wildlife?.animals?.length&&Number.isInteger(p.wildlife.hour)&&Number.isInteger(p.wildlife.nextId)&&Number.isInteger(p.wildlife.rng))wildlife=p.wildlife;
   if(p.resources)for(const o of resources)if(Number.isInteger(p.resources[o.id])&&p.resources[o.id]>=0)o.stock=Math.min(o.type==='tree'?3:4,p.resources[o.id]);
  }
 }catch(e){}
 normalizeWoodInventory(player);normalizeItems(player);
+
 
 function blocked(x,z){
  if(Math.abs(x)>62||Math.abs(z)>62||Math.abs(x-riverX(z))<3)return true;
@@ -191,6 +268,61 @@ function blocked(x,z){
  }return false;
 }
 // Scheduling, visual travel and simulation have separate rates.
+const coatColors={sheep:[0xd8d2ba,0xb4a18c,0x645c53],deer:[0x94613c,0x6f4a32,0xc09762]};
+function animalGeometry(a){
+ const g=new THREE.Group(),sheep=a.species==='sheep',bodyMat=new THREE.MeshStandardMaterial({color:coatColors[a.species][a.traits.coat],roughness:1,flatShading:true});
+ const faceMat=sheep?mats.wood:bodyMat;
+ const body=mesh(new THREE.IcosahedronGeometry(1,1),bodyMat,g);body.scale.set(sheep?.43:.34,sheep?.42:.37,sheep?.65:.72);body.position.y=sheep?.8:.96;
+ const neck=mesh(new THREE.IcosahedronGeometry(.28,0),faceMat,g);neck.position.set(0,sheep?.85:1.04,.47);neck.scale.set(.73,sheep?1:1.6,1);
+ const head=mesh(new THREE.IcosahedronGeometry(.25,1),faceMat,g);head.position.set(0,sheep?.91:1.35,.67);head.scale.set(.85,1,.95);
+ for(const sign of [-1,1]){
+  const ear=mesh(new THREE.IcosahedronGeometry(.14,0),faceMat,g);ear.position.set(sign*.2,sheep?.99:1.51,.64);ear.scale.set(1.4,.43,.65);ear.rotation.z=sign*.5;
+  box(.055,.055,.04,mats.dark,sign*.15,sheep?.96:1.38,.8,g);
+  if(!sheep&&a.sex==='male'){
+   const horn=box(.045,.35,.045,mats.wall,sign*.12,1.63,.65,g);horn.rotation.z=-sign*.24;
+   const tine=box(.04,.19,.04,mats.wall,sign*.2,1.68,.64,g);tine.rotation.z=-sign*.7;
+  }
+ }
+ const legs=[];
+ for(const x of [-.22,.22])for(const z of [-.41,.4]){
+  const joint=new THREE.Group();joint.position.set(x,sheep?.61:.79,z);g.add(joint);
+  const height=sheep?.52:.7;box(.11,height,.12,faceMat,0,-height/2,0,joint);box(.13,.12,.16,mats.dark,0,-height,0,joint);
+  legs.push({joint,sign:x*z>0?1:-1});
+ }
+ const tail=mesh(new THREE.IcosahedronGeometry(.13,0),bodyMat,g);tail.position.set(0,sheep?.76:1.03,-.69);
+ scene.add(g);g.position.set(a.x,0,a.z);
+ const obj={a,g,legs,phase:a.id,waypoint:null};
+ animalMeshes.set(a.id,obj);
+ addInteract('animal',a.x,a.z,{animal:g,animalId:a.id,name:animalLabel(a)});
+ return obj;
+}
+function updateAnimals(dt){
+ for(const a of wildlife.animals){
+  const v=animalMeshes.get(a.id)||animalGeometry(a),g=v.g;
+  g.scale.setScalar(a.traits.size/100*ageScale(a));
+  const dist=Math.hypot(a.x-player.x,a.z-player.z);
+  // Stay approachable when a traveler is nearby; otherwise roam within the home range.
+  let moving=false;
+  if(dist>(a.owner?2.2:1.65)){
+   if(!v.waypoint||Math.hypot(a.x-v.waypoint.x,a.z-v.waypoint.z)<.2){
+    const t=wildlife.hour*.8+a.id*2.399+Math.floor(v.phase)*.8;
+    const r=a.owner?2.8:5.0;
+    v.waypoint={x:a.homeX+Math.cos(t)*r,z:a.homeZ+Math.sin(t)*r};
+    v.phase+=1;
+   }
+   const dx=v.waypoint.x-a.x,dz=v.waypoint.z-a.z,d=Math.hypot(dx,dz);
+   if(d>.15){
+    const step=Math.min(d,dt*(a.species==='sheep'?.78:1.1)),nx=a.x+dx/d*step,nz=a.z+dz/d*step;
+    if(!blocked(nx,nz)&&!wildlife.animals.some(b=>b.id!==a.id&&Math.hypot(nx-b.x,nz-b.z)<.55)){
+     a.x=nx;a.z=nz;g.rotation.y=Math.atan2(dx,dz);moving=true;
+    }else v.waypoint=null;
+   }
+  }
+  g.position.set(a.x,0,a.z);
+  for(const l of v.legs)l.joint.rotation.x=moving?Math.sin(performance.now()*.006+a.id)*.48*l.sign:0;
+ }
+}
+for(const a of wildlife.animals)animalGeometry(a);
 function destination(a,v){
  if(a.target&&resourceById.has(a.target)){
   const r=resourceById.get(a.target);return {x:r.x,z:r.z};
@@ -200,7 +332,7 @@ function destination(a,v){
  if(a.activity==='craft')return {x:1,z:2};
  if(a.activity==='repair')return {x:-12,z:-7};
  if(a.activity==='eat'||a.activity==='hungry')return {x:-7+(a.id%3)-1,z:4};
- return {x:-6+(a.id%4)-1.5,z:-3+Math.floor(a.id/4)};
+ return {x:-9+(a.id%4)*2.1,z:-5.5+Math.floor(a.id/4)*2.1};
 }
 function availableTarget(p){
  for(let ring=0;ring<5;ring++)for(let dx=-ring;dx<=ring;dx++)for(let dz=-ring;dz<=ring;dz++){
@@ -248,9 +380,10 @@ function frame(){
   const hour=Math.floor((player.day%1)*24);
   if(hour!==lastHour){
    stepSettlement(settlement,market,resources,player.season,hour);
-   lastHour=hour;if(panel==='village'||panel==='market')refreshPanel();
+   const newborn=stepWildlife(wildlife,player.season,hour);if(newborn.length)note('Ein Jungtier ist geboren!');
+   lastHour=hour;if(['village','market','herd','animal'].includes(panel))refreshPanel();
   }
-  updateVillagers(dt);
+  updateVillagers(dt);updateAnimals(dt);
  }
  const hour=(player.day%1)*24,daylight=THREE.MathUtils.clamp(Math.sin((hour-6)/12*Math.PI)*1.4+.12,.07,1);
  scene.background.copy(nightSky).lerp(daySky,daylight);scene.fog.color.copy(scene.background);
@@ -258,12 +391,12 @@ function frame(){
  sun.intensity=daylight*2.5;ambient.intensity=.45+daylight*1.35;
  mats.grass.color.setHex(seasonalGrass[player.season]);mats.leaf2.color.setHex(seasonalLeaves[player.season]);
  const o=near();
- $('target').textContent=o?'[E] '+(o.type==='tree'?MATERIALS[o.woodType].name+' sammeln ('+o.stock+')':{rock:'Stein sammeln',market:'Markt öffnen',workshop:'Werkstatt nutzen',villager:o.name+' sprechen',field:'Feld ansehen'}[o.type]||'Untersuchen'):'Erkunde die Welt und finde deinen eigenen Weg';
+ $('target').textContent=o?'[E] '+(o.type==='tree'?MATERIALS[o.woodType].name+' sammeln ('+o.stock+')':{rock:'Stein sammeln',market:'Markt öffnen',workshop:'Werkstatt nutzen',villager:o.name+' sprechen',animal:o.name+' beobachten',field:'Feld ansehen'}[o.type]||'Untersuchen'):'Erkunde die Welt und finde deinen eigenen Weg';
  $('status').textContent=seasons[player.season]+' · Tag '+Math.floor(player.day)+' · '+String(Math.floor(hour)).padStart(2,'0')+':'+String(Math.floor(hour%1*60)).padStart(2,'0')+' · '+player.coins+' Münzen';
  if(performance.now()>messageUntil)$('message').textContent='Deine Geschichte beginnt mit deinen Entscheidungen.';
  renderer.render(scene,camera);
 }
 renderer.setAnimationLoop(frame);
-window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat||!started)return;if(e.code==='Escape'&&panel){toggle(panel);return}if(e.code==='KeyV')toggle('village');if(e.code==='KeyE'&&!panel)interact();if(e.code==='KeyC')toggle('craft');if(e.code==='KeyI')toggle('inventory')});window.addEventListener('keyup',e=>keys[e.code]=false);document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*.0025;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch-e.movementY*.0025))}});
-$('enter').onclick=()=>{started=true;renderer.domElement.requestPointerLock?.();$('start').style.display='none'};renderer.domElement.onclick=()=>{if(started&&!panel)renderer.domElement.requestPointerLock?.()};$('village').onclick=()=>toggle('village');window.addEventListener('blur',()=>{keys={}});document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)keys={}});$('inventory').onclick=()=>toggle('inventory');$('craft').onclick=()=>toggle('craft');$('save').onclick=save;$('reset').onclick=()=>{if(confirm('Neuen Spielstand beginnen?')){localStorage.removeItem('wow-three-v1');location.reload()}};window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat||!started)return;if(e.code==='Escape'&&panel){toggle(panel);return}if(e.code==='KeyV')toggle('village');if(e.code==='KeyB')toggle('herd');if(e.code==='KeyE'&&!panel)interact();if(e.code==='KeyC')toggle('craft');if(e.code==='KeyI')toggle('inventory')});window.addEventListener('keyup',e=>keys[e.code]=false);document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*.0025;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch-e.movementY*.0025))}});
+$('enter').onclick=()=>{started=true;renderer.domElement.requestPointerLock?.();$('start').style.display='none'};renderer.domElement.onclick=()=>{if(started&&!panel)renderer.domElement.requestPointerLock?.()};$('village').onclick=()=>toggle('village');$('herd').onclick=()=>toggle('herd');window.addEventListener('blur',()=>{keys={}});document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)keys={}});$('inventory').onclick=()=>toggle('inventory');$('craft').onclick=()=>toggle('craft');$('save').onclick=save;$('reset').onclick=()=>{if(confirm('Neuen Spielstand beginnen?')){localStorage.removeItem('wow-three-v1');location.reload()}};window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
