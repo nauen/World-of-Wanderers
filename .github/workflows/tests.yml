@@ -24,7 +24,7 @@ jobs:
           curl -fsSL --retry 2 https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js -o "${RUNNER_TEMP}/three-check.mjs"
           node scripts/smoke-client.mjs "${RUNNER_TEMP}/three-check.mjs"
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
