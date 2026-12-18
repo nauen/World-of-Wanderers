@@ -1,0 +1,59 @@
+// Real headless Chromium playtest. Requires locally installed playwright and Chromium.
+import {chromium} from 'playwright';
+import {createServer} from 'node:http';
+import {readFile,mkdir} from 'node:fs/promises';
+import {resolve,dirname,extname,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const output=resolve(process.argv[2]||'playtest-output');
+const three=process.argv[3];
+if(!three)throw new Error('Provide the path to the downloaded Three.js module.');
+await mkdir(output,{recursive:true});
+const server=createServer(async(req,res)=>{
+ try{
+  const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname));
+  if(!path.startsWith(root+sep)){res.writeHead(403).end();return;}
+  const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8'}[extname(path)]||'application/octet-stream';
+  res.writeHead(200,{'Content-Type':mime});res.end(await readFile(path));
+ }catch(e){if(!res.headersSent)res.writeHead(404);res.end();}
+});
+await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok)});
+let browser;
+try{
+ browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const page=await browser.newPage({viewport:{width:1280,height:720}});
+ const errors=[];page.on('pageerror',error=>errors.push(String(error)));
+ await page.route('https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js',route=>route.fulfill({path:three,contentType:'text/javascript'}));
+ page.setDefaultTimeout(90000);
+ await page.goto('http://127.0.0.1:'+server.address().port+'/prototype/index.html');
+ await page.locator('canvas').waitFor();
+ await page.locator('#enter').click();
+ await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Münzen'));
+ await page.screenshot({path:resolve(output,'village-world.png')});
+ await page.keyboard.press('v');
+ await page.getByText('Dorfgemeinschaft',{exact:true}).waitFor();
+ await page.getByText(/8 Bewohner/).waitFor();
+ await page.screenshot({path:resolve(output,'village-simulation.png')});
+ await page.getByRole('button',{name:'Schließen',exact:true}).click();
+ await page.keyboard.press('i');
+ await page.getByText('Reisebeutel',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Schließen',exact:true}).click();
+ await page.evaluate(()=>document.exitPointerLock?.());
+ await page.locator('#save').click();
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('wow-three-v1')));
+ assert.equal(saved.settlement.agents.length,8);
+ assert.ok(Object.keys(saved.resources).length>10);
+ await page.reload();
+ await page.locator('#enter').click();
+ await page.keyboard.press('v');
+ await page.getByText(/8 Bewohner/).waitFor();
+ assert.deepEqual(errors,[]);
+ console.log('Chromium/WebGL playtest passed; screenshots saved to '+output);
+}catch(error){
+ console.error(error);process.exitCode=1;
+}finally{
+ await browser?.close();
+ await new Promise(ok=>server.close(ok));
+}
