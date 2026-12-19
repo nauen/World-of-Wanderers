@@ -34,6 +34,8 @@ try{
  await page.screenshot({path:resolve(output,'village-world.png')});
  await page.keyboard.press('v');
  await page.getByText('Dorfgemeinschaft',{exact:true}).waitFor();
+ await page.locator('#sound').click();assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'false');
+ await page.locator('#sound').click();assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'true');
  await page.getByText(/8 Bewohner/).waitFor();
  await page.screenshot({path:resolve(output,'village-simulation.png')});
  await page.getByRole('button',{name:'Schließen',exact:true}).click();
@@ -118,6 +120,23 @@ try{
  await page.keyboard.press('l');
  await page.getByRole('button',{name:'Betrieb ansehen',exact:true}).click();
  await page.getByText('Falkenweberei · Weberei',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Schließen',exact:true}).click();
+ await page.locator('#save').click();
+ await page.evaluate(()=>{
+  const key='wow-three-v1',state=JSON.parse(localStorage.getItem(key)),river=19+3*Math.sin(-3*.09);
+  Object.assign(state.player,{x:river-5,z:-3,yaw:-Math.PI/2,pitch:-.08});
+  localStorage.setItem(key,JSON.stringify(state));
+ });
+ await page.reload();await page.locator('#enter').click();
+ await page.screenshot({path:resolve(output,'river-bridge.png')});
+ // Walk the bridge with real keyboard input, then check the saved world position.
+ await page.keyboard.down('Shift');await page.keyboard.down('w');
+ await page.waitForTimeout(9000);
+ await page.keyboard.up('w');await page.keyboard.up('Shift');
+ await page.evaluate(()=>document.exitPointerLock?.());
+ await page.locator('#save').click();
+ const crossed=await page.evaluate(()=>JSON.parse(localStorage.getItem('wow-three-v1')).player);
+ assert.ok(crossed.x>19+3*Math.sin(-3*.09)+3.25,'Traveler did not cross the river: '+crossed.x);
  assert.deepEqual(errors,[]);
  console.log('Chromium/WebGL playtest passed; screenshots saved to '+output);
 }catch(error){
