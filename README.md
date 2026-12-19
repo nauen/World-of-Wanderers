@@ -20,7 +20,7 @@ Controls: WASD move, mouse look, Shift sprint, E interact, C workshop, I invento
 
 ## Current prototype features
 
-- Perspective 3D camera, shadows, fog, lighting, procedural forests, rocks, river, paths, village buildings, farmland, workshop and marketplace.
+- Perspective 3D camera, shadows, fog, lighting, procedural forests, rocks, continuous animated river, traversable timber bridge, distant mountain silhouettes, paths, village buildings, farmland, workshop and marketplace.
 - Eight independent villagers with hunger, energy, adaptive work decisions, skill growth, hourly routines, visible routefinding and walk cycles. Their consumption, resource extraction, production and repairs change village stocks. Work output is simulated by the hourly model; visual travel follows the selected activity.
 - A day/night cycle (150 real seconds per game day) and seasonal lighting and vegetation. Timber replenishes every third day; stone is finite. Village inventory, resident states, resource depletion and condition persist in the local save.
 - Distinct oak and pine geometry and original procedural pixel-grass texture. Timber-framed buildings, gabled roofs, shutters, facial details, and articulated original animal models.
@@ -32,6 +32,7 @@ Controls: WASD move, mouse look, Shift sprint, E interact, C workshop, I invento
 - Oak and pine are collected separately; workshops require the selected species. Existing local saves migrate their legacy wood to oak.
 - Stock-dependent prices, NPC production/consumption and guarded inventory transactions. The market is a shared village store; NPCs do not yet have private inventories or budgets.
 - Material properties, craft quality and skill progression.
+- Original procedural Web Audio: wind, river, surface-dependent steps, bird chirps and interaction effects. The sound button toggles and remembers your preference. No external sound assets.
 
 ## Design principles
 
@@ -49,7 +50,7 @@ Requires Node.js 20 or newer. From the repository root:
 node --test tests/*.test.mjs
 ```
 
-Tests cover economy transactions, material quality, typed inventory, item provenance, settlement decisions, resource regeneration, routefinding, animal domestication, mating, heredity, gestation, winter forage, wool harvesting, textile provenance, property claims, construction, inventory transfers, production cycles, client syntax and animation scheduling. A local integration smoke test with real Three.js geometry and a mocked DOM/WebGL renderer also exercises the hourly simulation, NPC movement, crafting, trade, animal domestication and breeding, birth meshes, shearing, land purchase, construction, weaving, trade and saves. Run it with the pinned Three.js module downloaded locally (e.g. `curl -fsSL https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js -o three-check.mjs`, then `node scripts/smoke-client.mjs three-check.mjs`). This is not a real browser playtest.
+Tests cover economy transactions, material quality, typed inventory, item provenance, settlement decisions, resource regeneration, routefinding, animal domestication, mating, heredity, gestation, winter forage, wool harvesting, textile provenance, property claims, construction, inventory transfers, production cycles, original audio waveform generation, client syntax and animation scheduling. A local integration smoke test with real Three.js geometry and a mocked DOM/WebGL renderer also exercises the hourly simulation, NPC movement, crafting, trade, animal domestication and breeding, birth meshes, shearing, land purchase, construction, weaving, trade and saves. Run it with the pinned Three.js module downloaded locally (e.g. `curl -fsSL https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js -o three-check.mjs`, then `node scripts/smoke-client.mjs three-check.mjs`). This is not a real browser playtest.
 
 ## Next milestones
 
@@ -60,8 +61,8 @@ Tests cover economy transactions, material quality, typed inventory, item proven
 5. Extend animal ecology and selective breeding with land management, health, lifecycles, species-specific products and livestock markets.
 6. Add authoritative multiplayer, accounts, persistence, transactions, ownership, and anti-cheat.
 
-This is an early interactive prototype, not a finished AAA MMORPG. The prototype has been playtested in a real headless Chromium/WebGL session on GitHub Actions, with screenshots reviewed. Visual quality is still a stylized low-poly early prototype; terrain, assets, sound, and multiplayer need substantial work.
+This is an early interactive prototype, not a finished AAA MMORPG. The prototype has been playtested in a real headless Chromium/WebGL session on GitHub Actions, with screenshots reviewed. Visual quality is still a stylized low-poly early prototype; terrain, assets, more sophisticated sound design, and multiplayer need substantial work.
 
 ## Browser playtest
 
-GitHub Actions also installs Chromium, launches the real Three.js prototype and checks the start screen, village overview, inventory, wildlife overview, animal interaction, shearing, land acquisition, construction, weaving and save/reload flow. The job uploads screenshots as the `browser-playtest` artifact. Browser execution is separate from the Node-only tests; local browser installation is required to run it outside CI.
+GitHub Actions also installs Chromium, launches the real Three.js prototype and checks the start screen, village overview, inventory, wildlife overview, animal interaction, shearing, land acquisition, construction, weaving, audio controls, bridge traversal and save/reload flow. The job uploads screenshots as the `browser-playtest` artifact. Browser execution is separate from the Node-only tests; local browser installation is required to run it outside CI.
