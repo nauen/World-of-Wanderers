@@ -31,6 +31,10 @@ try{
  await page.locator('canvas').waitFor();
  await page.locator('#enter').click();
  await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Münzen'));
+ await page.waitForFunction(()=>Number(document.querySelector('canvas').dataset.drawCalls)>0);
+ const calls=Number(await page.locator('canvas').getAttribute('data-draw-calls'));
+ console.log('Initial visible-scene draw calls:',calls);
+ assert.ok(calls<1000,'Unexpected draw-call regression: '+calls);
  await page.screenshot({path:resolve(output,'village-world.png')});
  await page.keyboard.press('v');
  await page.getByText('Dorfgemeinschaft',{exact:true}).waitFor();
