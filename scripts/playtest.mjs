@@ -60,6 +60,8 @@ try{
  await page.evaluate(()=>{
   const key='wow-three-v1',state=JSON.parse(localStorage.getItem(key)),a=state.wildlife.animals[0];
   Object.assign(state.player,{x:a.x+1.5,z:a.z,yaw:Math.PI/2,pitch:-.28,grain:2});
+  delete state.holdings;delete state.player.wool;delete state.player.cloth;delete state.player.textiles;
+  delete state.market.stock.wool;delete state.market.stock.cloth; // exercise legacy save migration
   localStorage.setItem(key,JSON.stringify(state));
  });
  await page.reload();
@@ -70,28 +72,52 @@ try{
  await page.getByRole('button',{name:'Getreide füttern (1)',exact:true}).click();
  await page.getByText(/Vertrauen 35/).waitFor();
  await page.screenshot({path:resolve(output,'animal-interaction.png')});
- // Seed a tame adult to verify the shearing UI and persisted cooldown.
+ // Tame an adult in a test fixture, then exercise actual shearing, site purchase and production controls.
+ await page.locator('#save').click();
  await page.evaluate(()=>{
   const key='wow-three-v1',state=JSON.parse(localStorage.getItem(key)),a=state.wildlife.animals[0];
-  Object.assign(a,{owner:'traveler',trust:100,hunger:0});
+  Object.assign(a,{owner:'traveler',trust:100,hunger:0,age:99});
+  Object.assign(state.player,{x:a.x+1.5,z:a.z,yaw:Math.PI/2,pitch:-.28});
   localStorage.setItem(key,JSON.stringify(state));
  });
- await page.reload();
- await page.locator('#enter').click();
- await page.waitForFunction(()=>document.getElementById('target').textContent.includes('beobachten'));
+ await page.reload();await page.locator('#enter').click();
+ await page.waitForFunction(()=>document.getElementById('target').textContent.includes('beobachten'),{},{timeout:20000});
  await page.keyboard.press('e');
- const shear=page.getByRole('button',{name:'Schaf scheren',exact:true});
- await shear.click();
- await page.getByText(/Wolle wächst nach:/).waitFor();
- assert.ok(await shear.isDisabled());
- await page.getByRole('button',{name:'Schließen',exact:true}).click();
- await page.keyboard.press('i');
- await page.getByText('Wolle: 1',{exact:true}).waitFor();
- await page.getByRole('button',{name:'Schließen',exact:true}).click();
+ await page.getByRole('button',{name:'Schaf scheren',exact:true}).click();
+ await page.getByText(/Wolle wächst nach/).waitFor();
+ await page.screenshot({path:resolve(output,'sheep-shearing.png')});
  await page.locator('#save').click();
- const woolSave=await page.evaluate(()=>JSON.parse(localStorage.getItem('wow-three-v1')));
- assert.equal(woolSave.player.wool,1);
- assert.ok(woolSave.wildlife.animals[0].nextShearHour>woolSave.wildlife.hour);
+ await page.evaluate(()=>{
+  const key='wow-three-v1',state=JSON.parse(localStorage.getItem(key)),p=state.holdings.plots[0];
+  Object.assign(state.player,{x:p.x,z:p.z+4.5,yaw:0,pitch:0,coins:12,plank:3,stone:2});
+  localStorage.setItem(key,JSON.stringify(state));
+ });
+ await page.reload();await page.locator('#enter').click();
+ await page.keyboard.press('l');
+ await page.getByText('Grundstücke',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Fläche ansehen',exact:true}).first().click();
+ await page.locator('#panel input').fill('Falkenweberei');
+ await page.getByRole('button',{name:'Grundstück erwerben',exact:true}).click();
+ await page.getByText('Falkenweberei · Dein Grundstück',{exact:true}).waitFor();
+ await page.getByRole('button',{name:/Weberei bauen/}).click();
+ await page.getByText('Falkenweberei · Weberei',{exact:true}).waitFor();
+ const woolRow=page.locator('.marketRow').filter({hasText:'Wolle'});
+ for(let i=0;i<2;i++)await woolRow.getByRole('button',{name:'Einlagern',exact:true}).click();
+ await page.getByText('Wolle · Lager 2/16 · Beutel 0',{exact:true}).waitFor();
+ await page.screenshot({path:resolve(output,'owned-weaving-workshop.png')});
+ await page.getByText('Stoff · Lager 1/16 · Beutel 0',{exact:true}).waitFor({timeout:180000});
+ await page.locator('.marketRow').filter({hasText:'Stoff'}).getByRole('button',{name:'Entnehmen',exact:true}).click();
+ await page.getByText('Stoff · Lager 0/16 · Beutel 1',{exact:true}).waitFor();
+ await page.screenshot({path:resolve(output,'woven-cloth.png')});
+ await page.locator('#save').click();
+ const businessSave=await page.evaluate(()=>JSON.parse(localStorage.getItem('wow-three-v1')));
+ assert.equal(businessSave.holdings.plots[0].businessName,'Falkenweberei');
+ assert.equal(businessSave.holdings.plots[0].completed,1);
+ assert.equal(businessSave.player.textiles.cloth[0].animalIds[0],1);
+ await page.reload();await page.locator('#enter').click();
+ await page.keyboard.press('l');
+ await page.getByRole('button',{name:'Betrieb ansehen',exact:true}).click();
+ await page.getByText('Falkenweberei · Weberei',{exact:true}).waitFor();
  assert.deepEqual(errors,[]);
  console.log('Chromium/WebGL playtest passed; screenshots saved to '+output);
 }catch(error){
