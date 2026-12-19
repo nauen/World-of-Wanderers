@@ -183,6 +183,57 @@ build();riverAndBridge();distantLandscape();
 const resources=interactables.filter(o=>o.type==='tree'||o.type==='rock').sort((a,b)=>Math.hypot(a.x+6,a.z)-Math.hypot(b.x+6,b.z));
 for(const r of resources)r.npcAccess=r.x<riverX(r.z)-4&&Math.hypot(r.x+6,r.z)<33;
 const resourceById=new Map(resources.map(o=>[o.id,o]));
+// Batch repeated static shapes without merging their simulation identities.
+const resourceBatches=[];
+function batchStaticResources(){
+ scene.updateMatrixWorld(true);
+ const groups=new Map();
+ function add(m,resource){
+  if(!m.isMesh)return;
+  const key=m.geometry.type+JSON.stringify(m.geometry.parameters)+m.material.uuid;
+  if(!groups.has(key))groups.set(key,{geometry:m.geometry,material:m.material,entries:[],castShadow:m.castShadow,receiveShadow:m.receiveShadow});
+  groups.get(key).entries.push({m,resource,matrix:m.matrixWorld.clone()});
+ }
+ for(const r of resources){
+  if(r.group.isMesh)add(r.group,r);
+  else r.group.traverse(m=>add(m,r));
+ }
+ const grassPatches=scene.children.filter(m=>m.isMesh&&m.material===mats.grass2);
+ for(const m of grassPatches)add(m,null);
+ for(const batch of groups.values()){
+  const instanced=new THREE.InstancedMesh(batch.geometry,batch.material,batch.entries.length);
+  instanced.castShadow=batch.castShadow;instanced.receiveShadow=batch.receiveShadow;
+  for(let i=0;i<batch.entries.length;i++){
+   const {m,resource,matrix}=batch.entries[i];
+   instanced.setMatrixAt(i,matrix);
+   if(resource){
+    resource.instances??=[];
+    resource.instances.push({mesh:instanced,index:i,matrix,mutable:resource.type==='rock'||m.material===mats.leaf||m.material===mats.leaf2});
+   }
+   if(m.geometry!==batch.geometry)m.geometry.dispose();
+  }
+  instanced.instanceMatrix.needsUpdate=true;instanced.computeBoundingSphere();scene.add(instanced);resourceBatches.push(instanced);
+ }
+ for(const r of resources)r.group.visible=false;
+ for(const m of grassPatches)scene.remove(m);
+}
+const instancePosition=new THREE.Vector3(),instanceQuaternion=new THREE.Quaternion(),instanceScale=new THREE.Vector3(),instanceMatrix=new THREE.Matrix4();
+function syncResourceVisual(r){
+ if(r.drawnStock===r.stock)return;
+ r.drawnStock=r.stock;
+ for(const v of r.instances||[]){
+  if(!v.mutable)continue;
+  v.matrix.decompose(instancePosition,instanceQuaternion,instanceScale);
+  const fraction=r.stock/(r.type==='tree'?3:4);
+  // A harvested tree keeps its trunk and a smaller crown; a depleted rock retains its collision marker.
+  const scale=r.type==='tree'?.76+.24*fraction:.32+.68*fraction;
+  instanceScale.multiplyScalar(scale);if(r.type==='rock')instancePosition.y*=scale;
+  instanceMatrix.compose(instancePosition,instanceQuaternion,instanceScale);
+  v.mesh.setMatrixAt(v.index,instanceMatrix);v.mesh.instanceMatrix.needsUpdate=true;
+ }
+}
+batchStaticResources();
+
 const cellKey=(x,z)=>Math.floor(x/4)+':'+Math.floor(z/4);
 const obstacleCells=new Map();
 for(const o of obstacles){const key=cellKey(o.x,o.z);if(!obstacleCells.has(key))obstacleCells.set(key,[]);obstacleCells.get(key).push(o);}
@@ -201,7 +252,7 @@ function interact(){
  const o=near();if(!o)return note('Hier gibt es gerade nichts zu benutzen.');
  if(o.type==='tree'||o.type==='rock'){
   if(o.stock<=0)return note('Diese Ressource ist erschöpft.');
-  o.stock--;
+  o.stock--;syncResourceVisual(o);
   if(o.type==='tree'){collectWood(player,o.woodType);soundscape.effect('wood');note(MATERIALS[o.woodType].name+' gesammelt.')}
   else{player.stone++;soundscape.effect('stone');note('Stein gesammelt.')}
  }else if(o.type==='market')toggle('market');
@@ -366,6 +417,7 @@ try{
  }
 }catch(e){}
 normalizeWoodInventory(player);normalizeItems(player);normalizeTextiles(player);
+for(const r of resources)syncResourceVisual(r);
 for(const p of holdings.plots)syncPlotVisual(p);updatePlotCrops();
 
 
@@ -535,7 +587,7 @@ function frame(){
   if(player.day>=29){player.day-=28;player.season=(player.season+1)%4;note('Neue Jahreszeit: '+seasons[player.season]);}
   const hour=Math.floor((player.day%1)*24);
   if(hour!==lastHour){
-   stepSettlement(settlement,market,resources,player.season,hour);
+   stepSettlement(settlement,market,resources,player.season,hour);for(const r of resources)syncResourceVisual(r);
    const produced=stepHoldings(holdings,player.season);if(produced.length)note('Dein Betrieb hat '+produced.length+' Charge(n) fertiggestellt.');updatePlotCrops();
    const newborn=stepWildlife(wildlife,player.season,hour);if(newborn.length){soundscape.effect('birth');note('Ein Jungtier ist geboren!');}
    lastHour=hour;if((['village','market','herd','animal','land'].includes(panel)||(panel==='plot'&&holdings.plots.find(p=>p.id===selectedPlot)?.owner)))refreshPanel();
@@ -558,6 +610,7 @@ function frame(){
  $('status').textContent=seasons[player.season]+' · Tag '+Math.floor(player.day)+' · '+String(Math.floor(hour)).padStart(2,'0')+':'+String(Math.floor(hour%1*60)).padStart(2,'0')+' · '+player.coins+' Münzen';
  if(performance.now()>messageUntil)$('message').textContent='Deine Geschichte beginnt mit deinen Entscheidungen.';
  renderer.render(scene,camera);
+ if(renderer.info&&renderer.domElement.dataset)renderer.domElement.dataset.drawCalls=String(renderer.info.render.calls);
 }
 renderer.setAnimationLoop(frame);
 window.addEventListener('keydown',e=>{if(e.target?.tagName==='INPUT'&&e.code!=='Escape')return;keys[e.code]=true;if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat||!started)return;if(e.code==='Escape'&&panel){toggle(panel);return}if(e.code==='KeyV')toggle('village');if(e.code==='KeyB')toggle('herd');if(e.code==='KeyL')toggle('land');if(e.code==='KeyE'&&!panel)interact();if(e.code==='KeyC')toggle('craft');if(e.code==='KeyI')toggle('inventory')});window.addEventListener('keyup',e=>keys[e.code]=false);document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){
