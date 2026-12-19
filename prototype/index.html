@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>World of Wanderers · Three.js</title>
 <style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#101b1b;color:#f4e7c7;font:15px Georgia,serif}canvas{display:block}#hud{position:absolute;top:15px;left:15px;background:#10211edc;border:1px solid #a48b56;padding:13px 17px;line-height:1.55;pointer-events:none;max-width:370px}#hud b{font-size:21px;color:#ebcb88}#hud small{color:#d1c5a6}#buttons{position:absolute;top:15px;right:15px;display:flex;gap:6px;flex-wrap:wrap;justify-content:end;max-width:min(680px,calc(100vw - 325px))}button{background:#344f3c;color:#f9edcb;border:1px solid #a18c61;padding:9px 12px;cursor:pointer;font:14px Georgia}button:hover{background:#526e50}#panel{display:none;position:absolute;right:15px;top:66px;background:#10211ef0;border:1px solid #a18c61;padding:17px;min-width:220px;line-height:1.9}#panel.open{display:block;max-height:75vh;overflow:auto;max-width:min(360px,90vw)}#panel h3{margin:8px 0;color:#ebcb88}#panel button{margin:3px 4px 3px 0}#panel button:disabled{opacity:.42;cursor:default}.marketRow{padding-top:8px;border-top:1px solid #756b4b}.marketRow b{display:block}#cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:26px sans-serif;text-shadow:0 1px 3px black;pointer-events:none}#message{position:absolute;bottom:104px;left:50%;transform:translateX(-50%);background:#10211eea;border:1px solid #b9a16c;padding:11px 20px;text-align:center;max-width:85vw;min-width:260px;pointer-events:none}#help{position:absolute;bottom:15px;left:15px;background:#10211edc;border:1px solid #7d7655;padding:11px 15px;line-height:1.5;max-width:650px}#start{position:absolute;inset:0;display:grid;place-items:center;background:#091710aa;z-index:5}#start>div{background:#152820f5;border:1px solid #bca371;padding:35px;text-align:center;max-width:500px}#start h1{font-size:36px;color:#efce8c;margin:0 0 15px}#start p{line-height:1.7}#start button{font-size:19px;padding:12px 28px}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#101b1b;color:#f4e7c7;font:15px Georgia,serif}canvas{display:block}#hud{position:absolute;top:15px;left:15px;background:#10211edc;border:1px solid #a48b56;padding:13px 17px;line-height:1.55;pointer-events:none;max-width:370px}#hud b{font-size:21px;color:#ebcb88}#hud small{color:#d1c5a6}#buttons{position:absolute;top:15px;right:15px;display:flex;gap:6px;flex-wrap:wrap;justify-content:end;max-width:min(680px,calc(100vw - 325px))}button{background:#344f3c;color:#f9edcb;border:1px solid #a18c61;padding:9px 12px;cursor:pointer;font:14px Georgia}button:hover{background:#526e50}#panel{display:none;position:absolute;right:15px;top:66px;background:#10211ef0;border:1px solid #a18c61;padding:17px;min-width:220px;line-height:1.9}#panel.open{display:block;max-height:75vh;overflow:auto;max-width:min(360px,90vw)}#panel input{background:#1b332a;color:#f4e7c7;border:1px solid #a18c61;padding:8px;width:100%;font:15px Georgia}#panel h3{margin:8px 0;color:#ebcb88}#panel button{margin:3px 4px 3px 0}#panel button:disabled{opacity:.42;cursor:default}.marketRow{padding-top:8px;border-top:1px solid #756b4b}.marketRow b{display:block}#cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:26px sans-serif;text-shadow:0 1px 3px black;pointer-events:none}#message{position:absolute;bottom:104px;left:50%;transform:translateX(-50%);background:#10211eea;border:1px solid #b9a16c;padding:11px 20px;text-align:center;max-width:85vw;min-width:260px;pointer-events:none}#help{position:absolute;bottom:15px;left:15px;background:#10211edc;border:1px solid #7d7655;padding:11px 15px;line-height:1.5;max-width:650px}#start{position:absolute;inset:0;display:grid;place-items:center;background:#091710aa;z-index:5}#start>div{background:#152820f5;border:1px solid #bca371;padding:35px;text-align:center;max-width:500px}#start h1{font-size:36px;color:#efce8c;margin:0 0 15px}#start p{line-height:1.7}#start button{font-size:19px;padding:12px 28px}
 </style></head><body>
-<div id="hud"><b>WORLD OF WANDERERS</b><div id="status"></div><small id="target"></small></div><div id="buttons"><button id="inventory">Beutel [I]</button><button id="craft">Herstellen [C]</button><button id="village">Dorf [V]</button><button id="herd">Tiere [B]</button><button id="save">Speichern</button><button id="reset">Neustart</button></div><div id="panel"></div><div id="cross">+</div><div id="message">Willkommen in der Welt der Wanderer.</div><div id="help">WASD: Bewegung · Maus: Blick · Shift: Rennen · E: Interaktion · C: Werkstatt · I: Inventar · V: Dorf · B: Tiere · Esc: Menü schließen / Maus freigeben<br>Handle am Markt, fertige Produkte und entdecke die Wildtiere am Dorfrand.</div>
+<div id="hud"><b>WORLD OF WANDERERS</b><div id="status"></div><small id="target"></small></div><div id="buttons"><button id="inventory">Beutel [I]</button><button id="craft">Herstellen [C]</button><button id="village">Dorf [V]</button><button id="herd">Tiere [B]</button><button id="land">Land [L]</button><button id="save">Speichern</button><button id="reset">Neustart</button></div><div id="panel"></div><div id="cross">+</div><div id="message">Willkommen in der Welt der Wanderer.</div><div id="help">WASD: Bewegung · Maus: Blick · Shift: Rennen · E: Interaktion · C: Werkstatt · I: Inventar · V: Dorf · B: Tiere · L: Land · Esc: Menü schließen / Maus freigeben<br>Handle am Markt, züchte Tiere und gründe einen eigenen Betrieb.</div>
 <div id="start"><div><h1>World of Wanderers</h1><p>Eine lebendige mittelalterliche Welt beginnt mit deinen ersten Schritten. Entdecke Wälder, Flüsse, Werkstätten und Menschen.</p><button id="enter">Welt betreten</button><p><small>Three.js · echte 3D-Geometrie · lokale Spielstände</small></p></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
 <script type="module">
@@ -14,7 +14,9 @@ import {normalizeWoodInventory,collectWood,consumeWood,reconcileMarketWood} from
 import {normalizeItems,addCraftedItem,itemSalePrice} from './items.mjs';
 import {ACTIVITIES,createSettlement,stepSettlement,settlementSummary} from './settlement.mjs';
 import {findPath} from './navigation.mjs';
-import {SPECIES,createWildlife,feedAnimal,breedAnimals,compatibleMates,stepWildlife,ageScale,animalLabel,shearAnimal} from './wildlife.mjs';
+import {SPECIES,createWildlife,feedAnimal,breedAnimals,compatibleMates,stepWildlife,ageScale,animalLabel} from './wildlife.mjs';
+import {normalizeTextiles,reconcileTextileTrade,textileBonus,shearStatus,shearAnimal,TEXTILES} from './textiles.mjs';
+import {SITES,STRUCTURES,CLAIM_COST,STORAGE_LIMIT,createHoldings,restoreHoldings,claimPlot,buildPlot,transferPlotGoods,setPlotActive,stepHoldings} from './holdings.mjs';
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9abed0);scene.fog=new THREE.FogExp2(0x9abed0,.012);
 const camera=new THREE.PerspectiveCamera(73,innerWidth/innerHeight,.08,180);camera.rotation.order='YXZ';
@@ -25,7 +27,7 @@ function mesh(geo,mat,parent=scene){const m=new THREE.Mesh(geo,mat);m.castShadow
 function box(w,h,d,mat,x,y,z,parent=scene){const m=mesh(new THREE.BoxGeometry(w,h,d),mat,parent);m.position.set(x,y,z);return m}
 function cylinder(rt,rb,h,mat,x,y,z,parent=scene,n=8){const m=mesh(new THREE.CylinderGeometry(rt,rb,h,n),mat,parent);m.position.set(x,y,z);return m}
 let seed=93847;function hash(x,z){const v=Math.sin(x*127.1+z*311.7+seed*.01)*43758.5453;return v-Math.floor(v)}
-const world=128,obstacles=[],interactables=[],villagers=[],animalMeshes=new Map();const riverX=z=>19+3*Math.sin(z*.09);
+const world=128,obstacles=[],interactables=[],villagers=[],animalMeshes=new Map(),plotMeshes=new Map();const riverX=z=>19+3*Math.sin(z*.09);
 function groundTexture(){
  const size=32,data=new Uint8Array(size*size*4);
  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
@@ -126,7 +128,7 @@ function npc(x,z,name,i){
  villagers.push({id:i,homeX:x,homeZ:z,name,group:g,limbs,phase:0,path:[],destination:''});
  addInteract('villager',x,z,{name,npc:g,agentId:i});
 }
-function build(){for(let z=-62;z<62;z+=2)for(let x=-62;x<62;x+=2){const r=hash(x,z),nearVillage=Math.hypot(x+6,z+3)<19,river=Math.abs(x-riverX(z))<3.2;if(river){box(2,.035,2,mats.water,x,.04,z);continue}if(!nearVillage&&r>.82&&r<.93)tree(x+.4,z+.4);else if(!nearVillage&&r>.71&&r<.74)rock(x+.4,z+.4);else if(r>.40&&r<.48){const t=box(.6,.015,.6,mats.grass2,x,.02,z);t.rotation.y=r*6}}
+function build(){for(let z=-62;z<62;z+=2)for(let x=-62;x<62;x+=2){if(SITES.some(p=>Math.abs(p.x-x)<4&&Math.abs(p.z-z)<4))continue;const r=hash(x,z),nearVillage=Math.hypot(x+6,z+3)<19,river=Math.abs(x-riverX(z))<3.2;if(river){box(2,.035,2,mats.water,x,.04,z);continue}if(!nearVillage&&r>.82&&r<.93)tree(x+.4,z+.4);else if(!nearVillage&&r>.71&&r<.74)rock(x+.4,z+.4);else if(r>.40&&r<.48){const t=box(.6,.015,.6,mats.grass2,x,.02,z);t.rotation.y=r*6}}
 box(3,.025,16.5,mats.path,-6,.024,-12.75);box(26,.025,3,mats.path,-5,.024,-3);box(3,.025,16.5,mats.path,-6,.024,6.75);
 house(-12,-11);house(1,-12);house(-15,3);house(1,6,'workshop');house(-7,8,'market');field(-16,12);tree(-2,-18,'pine');tree(-10,-19,'oak');tree(6,-16,'pine');tree(9,-12,'oak');rock(9,1);rock(11,3);cylinder(1.05,1.05,1.1,mats.stone,-5,.55,-9);addInteract('well',-5,-9);obstacles.push({x:-5,z:-9,r:1});
 ['Ada','Borin','Mira','Edwin','Sella','Tomas','Iris','Hugo'].forEach((name,i)=>npc(-11+(i%4)*2,-6+Math.floor(i/4)*2,name,i));
@@ -140,13 +142,13 @@ const cellKey=(x,z)=>Math.floor(x/4)+':'+Math.floor(z/4);
 const obstacleCells=new Map();
 for(const o of obstacles){const key=cellKey(o.x,o.z);if(!obstacleCells.has(key))obstacleCells.set(key,[]);obstacleCells.get(key).push(o);}
 
-let settlement=createSettlement(),wildlife=createWildlife(),started=false,selectedAnimal=null,pointerLockGraceUntil=0,skipPointerMove=true;
-let player={x:-6,z:3,yaw:0,pitch:0,wood:0,stone:0,plank:0,grain:0,wool:0,craftSkill:10,lastQuality:0,coins:12,day:1.375,season:0},keys={},panel='',messageUntil=0;const seasons=['Frühling','Sommer','Herbst','Winter'];let market=createMarket();
+let settlement=createSettlement(),wildlife=createWildlife(),holdings=createHoldings(),selectedPlot=null,businessDraft='',started=false,selectedAnimal=null,pointerLockGraceUntil=0,skipPointerMove=true;
+let player={x:-6,z:3,yaw:0,pitch:0,wood:0,stone:0,plank:0,grain:0,wool:0,cloth:0,craftSkill:10,lastQuality:0,coins:12,day:1.375,season:0},keys={},panel='',messageUntil=0;const seasons=['Frühling','Sommer','Herbst','Winter'];let market=createMarket();
 function note(s){$('message').textContent=s;messageUntil=performance.now()+4300}
 function near(){let result=null,best=Infinity;for(const o of interactables){
  if(o.npc||o.animal){const g=o.npc||o.animal;o.x=g.position.x;o.z=g.position.z}
  const dx=o.x-player.x,dz=o.z-player.z,d=Math.hypot(dx,dz),angle=Math.atan2(-dx,-dz)-player.yaw,diff=Math.atan2(Math.sin(angle),Math.cos(angle));
- const reach=['market','workshop','field','house'].includes(o.type)?4:2.8;
+ const reach=o.type==='plot'?5:['market','workshop','field','house'].includes(o.type)?4:2.8;
  const score=d+Math.abs(diff)*1.5;
  if(d<reach&&Math.abs(diff)<.62&&score<best){best=score;result=o}
  }return result}
@@ -159,6 +161,7 @@ function interact(){
   else{player.stone++;note('Stein gesammelt.')}
  }else if(o.type==='market')toggle('market');
  else if(o.type==='workshop')toggle('craft');
+ else if(o.type==='plot'){selectPlot(o.plotId);}
  else if(o.type==='animal'){selectedAnimal=o.animalId;toggle('animal');}
  else if(o.type==='villager'){
   const a=settlement.agents[o.agentId];note(a.name+' · '+ACTIVITIES[a.activity]+' · Hunger '+Math.round(a.hunger)+'/100 · Energie '+Math.round(a.energy)+'/100');
@@ -166,13 +169,14 @@ function interact(){
  else note('Gebäudezustand im Dorf: '+settlement.condition+'%.');
  refreshPanel();
 }
-const goodNames={wood:'Holz (Kiefer beim Kauf)',stone:'Stein',plank:'Bretter',grain:'Getreide'};
+const goodNames={wood:'Holz (Kiefer beim Kauf)',stone:'Stein',plank:'Bretter',grain:'Getreide',wool:'Wolle',cloth:'Stoff'};
 function nearStation(type){return interactables.some(o=>o.type===type&&Math.hypot(o.x-player.x,o.z-player.z)<4);}
 function transact(good,side){
  if(!nearStation('market'))return note('Du musst am Markt stehen.');
- const previousWood=player.wood;
+ const previousWood=player.wood,previousTextile=player[good];
  const result=trade(market,player,good,side);
  if(result.ok&&good==='wood')reconcileMarketWood(player,previousWood,side);
+ if(result.ok&&TEXTILES.includes(good)){const lot=reconcileTextileTrade(player,good,side,previousTextile);if(lot){const bonus=textileBonus(lot);player.coins+=bonus;result.total+=bonus;}}
  if(result.ok&&good==='plank'&&side==='sell'){
   const legacy=player.plank+1-player.items.length;
   if(legacy<=0&&player.items.length){
@@ -188,10 +192,11 @@ function refreshPanel(){
  const root=$('panel');root.replaceChildren();if(!panel)return;
  const add=(tag,value,parent=root)=>{const n=document.createElement(tag);n.textContent=value;parent.append(n);return n};
  const button=(label,action,parent=root)=>{const n=add('button',label,parent);n.onclick=action;return n};
- add('h3',{inventory:'Reisebeutel',craft:'Werkstatt',market:'Dorfmarkt',village:'Dorfgemeinschaft',herd:'Tierwelt',animal:'Tier beobachten'}[panel]);
+ add('h3',{inventory:'Reisebeutel',craft:'Werkstatt',market:'Dorfmarkt',village:'Dorfgemeinschaft',herd:'Tierwelt',animal:'Tier beobachten',land:'Grundstücke',plot:'Grundstück und Betrieb'}[panel]);
  button('Schließen',()=>toggle(panel));
  if(panel==='inventory'){
-  [['Eiche',player.woodTypes.oak],['Kiefer',player.woodTypes.pine],['Stein',player.stone],['Bretter',player.plank],['Getreide',player.grain],['Wolle',player.wool],['Münzen',player.coins]].forEach(([name,n])=>add('div',name+': '+n));
+  [['Eiche',player.woodTypes.oak],['Kiefer',player.woodTypes.pine],['Stein',player.stone],['Bretter',player.plank],['Getreide',player.grain],['Wolle',player.wool],['Stoff',player.cloth],['Münzen',player.coins]].forEach(([name,n])=>add('div',name+': '+n));
+  for(const good of TEXTILES)for(const lot of player.textiles[good].slice(0,8))add('div',goodNames[good]+' · Qualität '+lot.quality+'/100 · '+(lot.coat===null?'Mischfarbe':(['Hell','Braun','Dunkel'][lot.coat]))+(lot.animalIds.length?' · Schaf '+lot.animalIds.join(', '):''));
   for(const item of player.items.slice(-12).reverse())add('div',(MATERIALS[item.material]?.name||item.material)+' · Qualität '+item.quality+'/100');
  }else if(panel==='craft'){
   add('p','Handwerk '+player.craftSkill+'/100 · Letzte Qualität '+player.lastQuality+'/100');
@@ -207,8 +212,54 @@ function refreshPanel(){
    add('b',goodNames[good]+' · Lager '+market.stock[good],row);
    const buy=button('Kaufen '+quote(market,good,'buy'),()=>transact(good,'buy'),row);
    buy.disabled=market.stock[good]<1||player.coins<quote(market,good,'buy');
-   const sell=button('Verkaufen '+(good==='plank'?'ab ':'')+quote(market,good,'sell'),()=>transact(good,'sell'),row);
+   const sell=button('Verkaufen '+((good==='plank'||TEXTILES.includes(good))?'ab ':'')+quote(market,good,'sell'),()=>transact(good,'sell'),row);
    sell.disabled=player[good]<1;
+  }
+ }else if(panel==='land'){
+  add('p','Freie Flächen kosten '+CLAIM_COST+' Münzen. Wähle eine Fläche und gehe dorthin, um sie zu erwerben.');
+  for(const p of holdings.plots){
+   const row=add('div','',root);row.className='marketRow';
+   add('b',p.name+(p.owner?' · '+p.businessName:' · frei'),row);
+   const dx=Math.round(p.x-player.x),dz=Math.round(p.z-player.z);
+   add('div',Math.round(Math.hypot(dx,dz))+' m · '+(dz<0?'Nord':'Süd')+' '+Math.abs(dz)+' m · '+(dx<0?'West':'Ost')+' '+Math.abs(dx)+' m',row);
+   button(p.owner?'Betrieb ansehen':'Fläche ansehen',()=>selectPlot(p.id),row);
+  }
+ }else if(panel==='plot'){
+  const p=holdings.plots.find(p=>p.id===selectedPlot);
+  if(!p)return;
+  button('Alle Grundstücke',()=>toggle('land'));
+  add('h3',p.name);
+  const distance=Math.hypot(p.x-player.x,p.z-player.z),nearby=distance<=5;
+  if(!nearby)add('p','Gehe näher heran ('+Math.round(distance)+' m entfernt).');
+  if(!p.owner){
+   add('div','Kaufpreis: '+CLAIM_COST+' Münzen');
+   const input=add('input','');input.type='text';input.maxLength=36;input.value=businessDraft||p.name;input.placeholder='Name deines Betriebs';
+   input.oninput=()=>{businessDraft=input.value;};
+   const buy=button('Grundstück erwerben',()=>claimSelectedPlot(p.id,input.value));
+   buy.disabled=!nearby||player.coins<CLAIM_COST;
+  }else if(!p.building){
+   add('p',p.businessName+' · Dein Grundstück');
+   for(const [type,b] of Object.entries(STRUCTURES)){
+    const build=button(b.name+' bauen · '+b.plank+' Bretter, '+b.stone+' Stein',()=>buildSelectedPlot(p.id,type));
+    build.disabled=!nearby||player.plank<b.plank||player.stone<b.stone||(type==='loom'&&distance<1.6);
+   }
+   if(distance<1.6)add('p','Für die Weberei einen Schritt vom Bauplatz zurücktreten.');
+  }else{
+   const b=STRUCTURES[p.building];
+   add('p',p.businessName+' · '+b.name);
+   add('div',(p.active?'Aktiv':'Pausiert')+' · '+p.progress+'/'+b.hours+' Stunden · '+p.completed+' Chargen');
+   add('div',p.building==='loom'?'2 Wolle → 1 Stoff · Qualität aus den Vliesen':'1 Getreide → 2–3 Getreide · kein Wachstum im Winter');
+   const power=button(p.active?'Produktion pausieren':'Produktion starten',()=>{setPlotActive(holdings,p.id,player,!p.active);refreshPanel();});
+   power.disabled=!nearby;
+   for(const good of p.building==='loom'?['wool','cloth']:['grain']){
+    const row=add('div','',root);row.className='marketRow';
+    add('b',goodNames[good]+' · Lager '+p.stock[good]+'/'+STORAGE_LIMIT+' · Beutel '+player[good],row);
+    const deposit=button('Einlagern',()=>transferSelectedPlot(p.id,good,'deposit'),row);
+    deposit.disabled=!nearby||player[good]<1||p.stock[good]>=STORAGE_LIMIT;
+    const take=button('Entnehmen',()=>transferSelectedPlot(p.id,good,'withdraw'),row);
+    take.disabled=!nearby||p.stock[good]<1;
+    if(TEXTILES.includes(good)&&p.stock[good])add('div','Nächste Einheit · Qualität '+p.stock.textiles[good][0].quality+'/100',row);
+   }
   }
  }else if(panel==='herd'){
   add('p',wildlife.animals.length+' Tiere · '+wildlife.animals.filter(a=>a.owner).length+' gezähmt · '+wildlife.births+' Geburten');
@@ -224,11 +275,11 @@ function refreshPanel(){
   if(a.pregnancy)add('div','Trächtig · Geburt in '+Math.max(0,a.pregnancy.due-wildlife.hour)+' Spielstunden');
   const feed=button('Getreide füttern (1)',()=>feedSelectedAnimal(a.id));
   feed.disabled=player.grain<1||a.lastFed===wildlife.hour||Math.hypot(a.x-player.x,a.z-player.z)>3;
-  if(a.species==='sheep'&&a.owner==='traveler'&&a.age>=SPECIES.sheep.adultHours){
-   const remaining=Math.max(0,(a.nextShearHour??0)-wildlife.hour);
-   add('div',remaining?'Wolle wächst nach: '+remaining+' Spielstunden':'Schur möglich bei ausreichender Fütterung.');
-   const shear=button('Schaf scheren',()=>{const r=shearAnimal(wildlife,a.id,player);note(r.ok?r.amount+' Wolle gewonnen.':'Schur gerade nicht möglich.');refreshPanel();});
-   shear.disabled=remaining>0||a.hunger>65||Math.hypot(a.x-player.x,a.z-player.z)>3;
+  if(a.owner==='traveler'&&a.species==='sheep'){
+   const status=shearStatus(wildlife,a,player);
+   const shear=button('Schaf scheren',()=>shearSelectedAnimal(a.id));shear.disabled=status!=='ready';
+   if(status==='growing')add('div','Wolle wächst nach · '+Math.max(0,24-(wildlife.hour-a.lastSheared))+' h');
+   if(status==='hungry')add('div','Das Schaf braucht Futter.');
   }
   for(const b of compatibleMates(wildlife,a.id))button('Verpaaren mit '+animalLabel(b),()=>breedSelectedAnimals(a.id,b.id));
  }else{
@@ -238,6 +289,11 @@ function refreshPanel(){
   add('h3','Vorräte im Dorf');for(const good of Object.keys(goodNames))add('div',goodNames[good]+': '+market.stock[good]);
  }
 }
+function selectPlot(id){selectedPlot=id;businessDraft='';if(panel==='plot')refreshPanel();else toggle('plot');}
+function claimSelectedPlot(id,name){const result=claimPlot(holdings,id,player,name);note(result.ok?'Dein Grundstück ist registriert.':'Grundstück kann nicht erworben werden.');if(result.ok)syncPlotVisual(holdings.plots.find(p=>p.id===id));refreshPanel();}
+function buildSelectedPlot(id,type){const result=buildPlot(holdings,id,player,type);note(result.ok?'Dein Betrieb ist gebaut.':'Bau nicht möglich. Prüfe Abstand und Materialien.');if(result.ok)syncPlotVisual(holdings.plots.find(p=>p.id===id));refreshPanel();}
+function transferSelectedPlot(id,good,side){const r=transferPlotGoods(holdings,id,player,good,side);note(r.ok?goodNames[good]+' · '+(side==='deposit'?'eingelagert':'entnommen'):'Transfer nicht möglich.');refreshPanel();}
+function shearSelectedAnimal(id){const r=shearAnimal(wildlife,id,player);note(r.ok?r.amount+' Wolle gewonnen · Qualität '+r.quality+'/100':'Schaf kann gerade nicht geschoren werden.');refreshPanel();}
 function feedSelectedAnimal(id){const r=feedAnimal(wildlife,id,player);note(r.ok?(r.domesticated?'Das Tier vertraut dir und ist gezähmt.':'Das Tier fasst Vertrauen.'):'Füttern gerade nicht möglich.');refreshPanel();}
 function breedSelectedAnimals(id,mate){const r=breedAnimals(wildlife,id,mate,player);note(r.ok?'Die Verpaarung war erfolgreich.':'Verpaarung gerade nicht möglich.');refreshPanel();}
 function toggle(p){
@@ -248,7 +304,7 @@ function toggle(p){
 }
 function save(){
  try{
-  localStorage.setItem('wow-three-v1',JSON.stringify({player,market,settlement,wildlife,resources:Object.fromEntries(resources.map(o=>[o.id,o.stock]))}));
+  localStorage.setItem('wow-three-v1',JSON.stringify({player,market,settlement,wildlife,holdings,resources:Object.fromEntries(resources.map(o=>[o.id,o.stock]))}));
   note('Spielstand und Dorfsimulation gespeichert.');
  }catch(e){note('Speichern war nicht möglich.');}
 }
@@ -256,17 +312,63 @@ try{
  const p=JSON.parse(localStorage.getItem('wow-three-v1'));
  if(p){
   Object.assign(player,p.player||p);
-  if(p.market?.stock&&Number.isInteger(p.market.tick))market=p.market;
+  if(p.market?.stock&&Number.isInteger(p.market.tick))market={...createMarket(p.market.stock),tick:p.market.tick,history:Array.isArray(p.market.history)?p.market.history:[]};
   if(p.settlement?.agents?.length===8&&Number.isInteger(p.settlement.hour))settlement=p.settlement;
   if(p.wildlife?.animals?.length&&Number.isInteger(p.wildlife.hour)&&Number.isInteger(p.wildlife.nextId)&&Number.isInteger(p.wildlife.rng))wildlife=p.wildlife;
+  holdings=restoreHoldings(p.holdings);
   if(p.resources)for(const o of resources)if(Number.isInteger(p.resources[o.id])&&p.resources[o.id]>=0)o.stock=Math.min(o.type==='tree'?3:4,p.resources[o.id]);
  }
 }catch(e){}
-normalizeWoodInventory(player);normalizeItems(player);
+normalizeWoodInventory(player);normalizeItems(player);normalizeTextiles(player);
+for(const p of holdings.plots)syncPlotVisual(p);updatePlotCrops();
 
 
+function syncPlotVisual(p){
+ let entry=plotMeshes.get(p.id);
+ if(!entry){
+  const g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+  for(const dx of [-3,3])for(const dz of [-3,3]){
+   box(.18,.75,.18,beam,dx,.375,dz,g);box(.28,.11,.28,mats.wood2,dx,.78,dz,g);
+  }
+  for(const side of [-1,1]){box(6,.06,.08,mats.wood2,0,.08,side*3,g);box(.08,.06,6,mats.wood2,side*3,.08,0,g);}
+  box(.14,1.3,.14,beam,2.7,.65,2.7,g);box(.65,.38,.12,mats.wood2,2.7,1.15,2.7,g);
+  entry={g,owned:false,building:null,crops:[]};plotMeshes.set(p.id,entry);
+  addInteract('plot',p.x,p.z,{plotId:p.id,name:p.name});
+ }
+ const {g}=entry;
+ if(p.owner&&!entry.owned){
+  box(.09,2.2,.09,beam,2.7,1.1,2.7,g);box(.8,.45,.075,mats.cloth,3.05,1.94,2.7,g);entry.owned=true;
+ }
+ if(p.building===entry.building)return;
+ entry.building=p.building;
+ if(p.building==='loom'){
+  box(3.9,.18,3.6,mats.stone,0,.09,0,g);
+  for(const x of [-1.65,1.65])for(const z of [-1.45,1.45])box(.19,2.4,.19,beam,x,1.3,z,g);
+  const roof=box(4.05,.17,3.65,roofTile,0,2.6,0,g);roof.rotation.x=.1;
+  for(const x of [-1,1])box(.14,1.85,.16,mats.wood, x,1.0,0,g);
+  box(2.2,.15,.22,mats.wood,0,1.94,0,g);box(2.2,.15,.22,mats.wood,0,.45,0,g);
+  box(1.75,1.12,.06,mats.wall,0,1.17,.04,g);
+  for(let i=0;i<13;i++)box(.025,1.35,.04,mats.wood2,-.84+i*.14,1.19,.1,g);
+  for(let i=0;i<6;i++)box(1.76,.045,.045,mats.cloth,0,.73+i*.1,.13,g);
+  box(1.2,.45,.7,mats.wood2,-1,.3,1,g);box(.8,.65,.6,mats.wood2,1.2,.42,-.8,g);
+ }else if(p.building==='field'){
+  box(5.6,.12,5.6,mats.field,0,.06,0,g);
+  for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){
+   const crop=mesh(new THREE.ConeGeometry(.15,.55,4),mats.leaf2,g);crop.position.set(x*.94,.37,z*.94);entry.crops.push(crop);
+  }
+ }
+}
+function updatePlotCrops(){
+ for(const p of holdings.plots){
+  const entry=plotMeshes.get(p.id);
+  if(!entry?.crops.length)continue;
+  const scale=p.stock.grain&&player.season!==3?.3+.7*p.progress/STRUCTURES.field.hours:.1;
+  for(const c of entry.crops){c.scale.y=scale;c.position.y=.12+.275*scale;}
+ }
+}
 function blocked(x,z){
  if(Math.abs(x)>62||Math.abs(z)>62||Math.abs(x-riverX(z))<3)return true;
+ if(holdings.plots.some(p=>p.building==='loom'&&Math.hypot(x-p.x,z-p.z)<1.55))return true;
  const cx=Math.floor(x/4),cz=Math.floor(z/4);
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
   const nearby=obstacleCells.get((cx+a)+':'+(cz+b));
@@ -297,7 +399,7 @@ function animalGeometry(a){
  }
  const tail=mesh(new THREE.IcosahedronGeometry(.13,0),bodyMat,g);tail.position.set(0,sheep?.76:1.03,-.69);
  scene.add(g);g.position.set(a.x,0,a.z);
- const obj={a,g,legs,phase:a.id,waypoint:null};
+ const obj={a,g,body,legs,phase:a.id,waypoint:null};
  animalMeshes.set(a.id,obj);
  addInteract('animal',a.x,a.z,{animal:g,animalId:a.id,name:animalLabel(a)});
  return obj;
@@ -306,6 +408,7 @@ function updateAnimals(dt){
  for(const a of wildlife.animals){
   const v=animalMeshes.get(a.id)||animalGeometry(a),g=v.g;
   g.scale.setScalar(a.traits.size/100*ageScale(a));
+  if(a.species==='sheep'){const fullness=Number.isFinite(a.lastSheared)?Math.min(1,(wildlife.hour-a.lastSheared)/24):1;v.body.scale.set(.32+.11*fullness,.34+.08*fullness,.58+.07*fullness);}
   const dist=Math.hypot(a.x-player.x,a.z-player.z);
   // Stay approachable when a traveler is nearby; otherwise roam within the home range.
   let moving=false;
@@ -386,8 +489,9 @@ function frame(){
   const hour=Math.floor((player.day%1)*24);
   if(hour!==lastHour){
    stepSettlement(settlement,market,resources,player.season,hour);
+   const produced=stepHoldings(holdings,player.season);if(produced.length)note('Dein Betrieb hat '+produced.length+' Charge(n) fertiggestellt.');updatePlotCrops();
    const newborn=stepWildlife(wildlife,player.season,hour);if(newborn.length)note('Ein Jungtier ist geboren!');
-   lastHour=hour;if(['village','market','herd','animal'].includes(panel))refreshPanel();
+   lastHour=hour;if((['village','market','herd','animal','land'].includes(panel)||(panel==='plot'&&holdings.plots.find(p=>p.id===selectedPlot)?.owner)))refreshPanel();
   }
   updateVillagers(dt);updateAnimals(dt);
  }
@@ -397,13 +501,13 @@ function frame(){
  sun.intensity=daylight*2.5;ambient.intensity=.45+daylight*1.35;
  mats.grass.color.setHex(seasonalGrass[player.season]);mats.leaf2.color.setHex(seasonalLeaves[player.season]);
  const o=near();
- $('target').textContent=o?'[E] '+(o.type==='tree'?MATERIALS[o.woodType].name+' sammeln ('+o.stock+')':{rock:'Stein sammeln',market:'Markt öffnen',workshop:'Werkstatt nutzen',villager:o.name+' sprechen',animal:o.name+' beobachten',field:'Feld ansehen'}[o.type]||'Untersuchen'):'Erkunde die Welt und finde deinen eigenen Weg';
+ $('target').textContent=o?'[E] '+(o.type==='tree'?MATERIALS[o.woodType].name+' sammeln ('+o.stock+')':{rock:'Stein sammeln',market:'Markt öffnen',workshop:'Werkstatt nutzen',villager:o.name+' sprechen',animal:o.name+' beobachten',plot:o.name+' ansehen',field:'Feld ansehen'}[o.type]||'Untersuchen'):'Erkunde die Welt und finde deinen eigenen Weg';
  $('status').textContent=seasons[player.season]+' · Tag '+Math.floor(player.day)+' · '+String(Math.floor(hour)).padStart(2,'0')+':'+String(Math.floor(hour%1*60)).padStart(2,'0')+' · '+player.coins+' Münzen';
  if(performance.now()>messageUntil)$('message').textContent='Deine Geschichte beginnt mit deinen Entscheidungen.';
  renderer.render(scene,camera);
 }
 renderer.setAnimationLoop(frame);
-window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat||!started)return;if(e.code==='Escape'&&panel){toggle(panel);return}if(e.code==='KeyV')toggle('village');if(e.code==='KeyB')toggle('herd');if(e.code==='KeyE'&&!panel)interact();if(e.code==='KeyC')toggle('craft');if(e.code==='KeyI')toggle('inventory')});window.addEventListener('keyup',e=>keys[e.code]=false);document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){
+window.addEventListener('keydown',e=>{if(e.target?.tagName==='INPUT'&&e.code!=='Escape')return;keys[e.code]=true;if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat||!started)return;if(e.code==='Escape'&&panel){toggle(panel);return}if(e.code==='KeyV')toggle('village');if(e.code==='KeyB')toggle('herd');if(e.code==='KeyL')toggle('land');if(e.code==='KeyE'&&!panel)interact();if(e.code==='KeyC')toggle('craft');if(e.code==='KeyI')toggle('inventory')});window.addEventListener('keyup',e=>keys[e.code]=false);document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){
  if(skipPointerMove){skipPointerMove=false;return;}
  if(performance.now()<pointerLockGraceUntil)return;
  // Ignore synthetic cursor recentering jumps when entering pointer lock.
@@ -411,5 +515,5 @@ window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowLeft','ArrowRi
  player.yaw-=e.movementX*.0025;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch-e.movementY*.0025));
 }});
 function lockPointer(){skipPointerMove=true;pointerLockGraceUntil=performance.now()+220;const request=renderer.domElement.requestPointerLock?.();request?.catch?.(()=>{});}
-$('enter').onclick=()=>{started=true;$('start').style.display='none';lockPointer()};renderer.domElement.onclick=()=>{if(started&&!panel)lockPointer()};$('village').onclick=()=>toggle('village');$('herd').onclick=()=>toggle('herd');window.addEventListener('blur',()=>{keys={}});document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement){keys={}}else{skipPointerMove=true;pointerLockGraceUntil=performance.now()+220}});$('inventory').onclick=()=>toggle('inventory');$('craft').onclick=()=>toggle('craft');$('save').onclick=save;$('reset').onclick=()=>{if(confirm('Neuen Spielstand beginnen?')){localStorage.removeItem('wow-three-v1');location.reload()}};window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+$('enter').onclick=()=>{started=true;$('start').style.display='none';lockPointer()};renderer.domElement.onclick=()=>{if(started&&!panel)lockPointer()};$('village').onclick=()=>toggle('village');$('herd').onclick=()=>toggle('herd');$('land').onclick=()=>toggle('land');window.addEventListener('blur',()=>{keys={}});document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement){keys={}}else{skipPointerMove=true;pointerLockGraceUntil=performance.now()+220}});$('inventory').onclick=()=>toggle('inventory');$('craft').onclick=()=>toggle('craft');$('save').onclick=save;$('reset').onclick=()=>{if(confirm('Neuen Spielstand beginnen?')){localStorage.removeItem('wow-three-v1');location.reload()}};window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
