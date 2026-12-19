@@ -45,6 +45,9 @@ export function stepSettlement(s,market,resources,season,hour){
  s.hour++;
  if(hour===0){
   market.tick++;
+  // Village households periodically purchase fabric; a communal loom converts raw wool.
+  if(market.stock.cloth>0)market.stock.cloth--;
+  if(market.stock.wool>=2&&market.stock.cloth<3){market.stock.wool-=2;market.stock.cloth++;}
   s.condition=Math.max(0,s.condition-4);
   // Renewable timber, but mined stone is finite.
   if(market.tick%3===0)for(const r of resources)if(r.type==='tree')r.stock=Math.min(3,r.stock+1);
